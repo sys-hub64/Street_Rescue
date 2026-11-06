@@ -1,0 +1,285 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// 한 판의 흐름: READY -> FIGHT! -> (누가 쓰러지면) K.O. -> 결과 -> R로 재시작.
+// 임시 HUD(체력바, 조작 안내)도 여기서 그림. 정식 UI(3번 담당)가 나오면 HUD 부분만 끄면 됨.
+//
+// 씬에 직접 붙이지 않아도 됨: Player 태그 오브젝트와 EnemyBase가 있는 씬이면 자동 생성.
+// (OnGUI를 써서 Canvas 같은 씬 작업 없이 화면에 바로 그려짐)
+public class MatchManager : MonoBehaviour
+{
+    public static MatchManager Instance { get; private set; }
+
+    // 다른 스크립트들이 "지금 싸워도 되나?"를 물어봄. MatchManager가 없으면 항상 true
+    public static bool CanFight
+    {
+        get { return Instance == null || Instance.phase == Phase.Fight; }
+    }
+
+    [Header("참가자 (비워두면 자동으로 찾음)")]
+    public Health player;
+    public Health enemy;
+    public string playerLabel = "주인공";
+
+    [Header("시작 연출 (실제 시간, 초)")]
+    public float readyTime = 1.0f;
+    public float fightTextTime = 0.7f;
+
+    [Header("결과")]
+    [Tooltip("K.O. 후 결과 화면이 뜨기까지")]
+    public float resultDelay = 1.6f;
+    public KeyCode restartKey = KeyCode.R;
+
+    [Header("임시 HUD")]
+    public bool showHud = true;
+    public bool showControls = true;
+    public KeyCode toggleControlsKey = KeyCode.H;
+    [Tooltip("한글이 네모(□)로 나오면 여기에 한글 폰트(.ttf)를 넣어주세요")]
+    public Font font;
+
+    [Header("효과음 (비워두면 소리 없음)")]
+    public AudioClip fightSound;
+    public AudioClip koSound;
+
+    private enum Phase { Ready, Fight, KO, Result }
+    private Phase phase = Phase.Ready;
+    private float phaseTimer = 0f;
+    private bool playerWon = false;
+
+    private string announceText = "";
+    private float announceTimeLeft = 0f;
+
+    private EnemyBase enemyAI;
+    private Texture2D pixel;
+
+    // ---------------- 자동 생성 ----------------
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void HookSceneLoaded()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (FindFirstObjectByType<MatchManager>() != null) return;   // 이미 씬에 있음
+        if (FindFirstObjectByType<EnemyBase>() == null) return;      // 전투 씬이 아님 (메뉴 등)
+        if (GameObject.FindGameObjectWithTag("Player") == null) return;
+
+        GameObject go = new GameObject("MatchManager (auto)");
+        go.AddComponent<MatchManager>();
+        if (FindFirstObjectByType<StageBounds>() == null) go.AddComponent<StageBounds>();
+    }
+
+    // 다른 스크립트가 화면 중앙에 짧은 문구를 띄울 때 (예: 보스 페이즈 전환)
+    public static void Announce(string text, float seconds)
+    {
+        if (Instance == null) return;
+        Instance.announceText = text;
+        Instance.announceTimeLeft = seconds;
+    }
+
+    // ---------------- 흐름 ----------------
+    void Awake()
+    {
+        Instance = this;
+    }
+
+    void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    void OnEnable()
+    {
+        Health.Died += OnSomeoneDied;
+    }
+
+    void OnDisable()
+    {
+        Health.Died -= OnSomeoneDied;
+    }
+
+    void Start()
+    {
+        if (player == null)
+        {
+            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null) player = p.GetComponent<Health>();
+        }
+        if (enemy == null)
+        {
+            EnemyBase e = FindFirstObjectByType<EnemyBase>();
+            if (e != null) enemy = e.GetComponent<Health>();
+        }
+        if (enemy != null) enemyAI = enemy.GetComponent<EnemyBase>();
+
+        pixel = Texture2D.whiteTexture;
+        phase = Phase.Ready;
+        phaseTimer = 0f;
+    }
+
+    void Update()
+    {
+        // 히트스톱/슬로모션과 상관없이 흘러야 하므로 실제 시간 사용
+        float dt = Time.unscaledDeltaTime;
+        phaseTimer += dt;
+        if (announceTimeLeft > 0f) announceTimeLeft -= dt;
+
+        if (Input.GetKeyDown(restartKey)) Restart();
+
+        // 숫자키로 적 난이도 바꾸고 바로 새 판 (부스: 1, 친구: 3)
+        if (Input.GetKeyDown(KeyCode.Alpha1)) SetDifficulty(AIDifficulty.Easy);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) SetDifficulty(AIDifficulty.Normal);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) SetDifficulty(AIDifficulty.Hard);
+        if (Input.GetKeyDown(toggleControlsKey)) showControls = !showControls;
+
+        if (phase == Phase.Ready && phaseTimer >= readyTime)
+        {
+            phase = Phase.Fight;
+            phaseTimer = 0f;
+            CombatFeedback.Instance.PlaySound(fightSound);
+        }
+        else if (phase == Phase.KO && phaseTimer >= resultDelay)
+        {
+            phase = Phase.Result;
+            phaseTimer = 0f;
+        }
+    }
+
+    void OnSomeoneDied(Health who)
+    {
+        if (phase != Phase.Fight) return;
+        phase = Phase.KO;
+        phaseTimer = 0f;
+        playerWon = (who != player);
+        CombatFeedback.Instance.PlaySound(koSound);
+    }
+
+    void SetDifficulty(AIDifficulty d)
+    {
+        EnemyBase.DifficultyOverride = d;
+        Restart();
+    }
+
+    static string DifficultyName(AIDifficulty d)
+    {
+        switch (d)
+        {
+            case AIDifficulty.Easy: return "쉬움";
+            case AIDifficulty.Hard: return "어려움";
+            default: return "보통";
+        }
+    }
+
+    public void Restart()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    // ---------------- 임시 HUD ----------------
+    void OnGUI()
+    {
+        if (!showHud) return;
+
+        float u = Screen.height / 100f;   // 화면 높이의 1% = 1u (해상도와 상관없이 같은 비율)
+        float margin = 2f * u;
+
+        // 체력바
+        float barW = Screen.width * 0.38f;
+        float barH = 3.2f * u;
+        string enemyLabel = (enemyAI != null) ? enemyAI.BossName : "적";
+        DrawHealthBar(new Rect(margin, margin, barW, barH), player, playerLabel, false, u);
+        DrawHealthBar(new Rect(Screen.width - margin - barW, margin, barW, barH), enemy, enemyLabel, true, u);
+
+        // 난이도 (위쪽 가운데)
+        if (enemyAI != null)
+        {
+            GUIStyle diff = MakeStyle(Mathf.RoundToInt(2.4f * u), TextAnchor.UpperCenter, new Color(1f, 1f, 1f, 0.85f));
+            DrawShadowLabel(new Rect(0, margin, Screen.width, 4f * u),
+                            "난이도: " + DifficultyName(enemyAI.CurrentDifficulty), diff, u);
+        }
+
+        // 가운데 큰 글씨
+        string big = "";
+        if (phase == Phase.Ready) big = "READY";
+        else if (phase == Phase.Fight && phaseTimer < fightTextTime) big = "FIGHT!";
+        else if (phase == Phase.KO) big = "K.O.";
+        else if (phase == Phase.Result) big = playerWon ? "YOU WIN" : "YOU LOSE";
+        else if (announceTimeLeft > 0f) big = announceText;
+
+        if (big != "")
+        {
+            GUIStyle bigStyle = MakeStyle(Mathf.RoundToInt(12f * u), TextAnchor.MiddleCenter, Color.white);
+            DrawShadowLabel(new Rect(0, Screen.height * 0.30f, Screen.width, 16f * u), big, bigStyle, u);
+        }
+
+        if (phase == Phase.Result)
+        {
+            GUIStyle sub = MakeStyle(Mathf.RoundToInt(4f * u), TextAnchor.MiddleCenter, Color.white);
+            DrawShadowLabel(new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 6f * u),
+                            restartKey + " 키: 다시 하기", sub, u);
+        }
+
+        // 조작 안내
+        if (showControls)
+        {
+            GUIStyle small = MakeStyle(Mathf.RoundToInt(2.6f * u), TextAnchor.LowerLeft, Color.white);
+            string text =
+                "A/D 이동   W 점프   앞키 두 번 대시   뒤키 유지 방어   S 앉기\n" +
+                "U 약공   I 중공   O 강공   U+I 잡기   U→I→O 특수 잡기\n" +
+                restartKey + " 재시작   1/2/3 난이도(쉬움/보통/어려움)   " + toggleControlsKey + " 안내 숨기기";
+            DrawShadowLabel(new Rect(margin, Screen.height - margin - 12f * u, Screen.width, 12f * u), text, small, u);
+        }
+    }
+
+    void DrawHealthBar(Rect r, Health h, string label, bool rightSide, float u)
+    {
+        float ratio = 0f;
+        string number = "-";
+        if (h != null && h.maxHealth > 0)
+        {
+            ratio = Mathf.Clamp01((float)h.currentHealth / h.maxHealth);
+            number = h.currentHealth + " / " + h.maxHealth;
+        }
+
+        Color old = GUI.color;
+
+        GUI.color = new Color(0f, 0f, 0f, 0.6f);                 // 배경
+        GUI.DrawTexture(new Rect(r.x - 0.3f * u, r.y - 0.3f * u, r.width + 0.6f * u, r.height + 0.6f * u), pixel);
+        GUI.color = new Color(0.35f, 0.08f, 0.08f, 1f);           // 빈 칸
+        GUI.DrawTexture(r, pixel);
+
+        GUI.color = (ratio > 0.3f) ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 0.3f, 0.2f);
+        float w = r.width * ratio;
+        Rect fill = rightSide ? new Rect(r.xMax - w, r.y, w, r.height)   // 적은 오른쪽에서 줄어듦
+                              : new Rect(r.x, r.y, w, r.height);
+        GUI.DrawTexture(fill, pixel);
+        GUI.color = old;
+
+        GUIStyle s = MakeStyle(Mathf.RoundToInt(2.6f * u),
+                               rightSide ? TextAnchor.UpperRight : TextAnchor.UpperLeft, Color.white);
+        DrawShadowLabel(new Rect(r.x, r.yMax + 0.5f * u, r.width, 4f * u), label + "   " + number, s, u);
+    }
+
+    GUIStyle MakeStyle(int size, TextAnchor anchor, Color color)
+    {
+        GUIStyle s = new GUIStyle(GUI.skin.label);
+        s.fontSize = Mathf.Max(8, size);
+        s.alignment = anchor;
+        s.fontStyle = FontStyle.Bold;
+        s.normal.textColor = color;
+        if (font != null) s.font = font;
+        return s;
+    }
+
+    void DrawShadowLabel(Rect r, string text, GUIStyle style, float u)
+    {
+        Color c = style.normal.textColor;
+        style.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
+        GUI.Label(new Rect(r.x + 0.3f * u, r.y + 0.3f * u, r.width, r.height), text, style);
+        style.normal.textColor = c;
+        GUI.Label(r, text, style);
+    }
+}

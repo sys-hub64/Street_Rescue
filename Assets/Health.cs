@@ -18,6 +18,12 @@ public class Health : MonoBehaviour
     [Header("피격 연출")]
     public float hitFlashDuration = 0.1f;
 
+    [Header("효과음 (비워두면 소리 없음)")]
+    public AudioClip guardSound;   // 완전히 막았을 때
+
+    // 누군가 쓰러지면 알림 (MatchManager가 승패 판정에 씀)
+    public static event System.Action<Health> Died;
+
     private SpriteRenderer sr;
     private Color originalColor;
     private float flashTimeLeft = 0f;
@@ -26,6 +32,7 @@ public class Health : MonoBehaviour
     private Rigidbody2D rb;
 
     public bool IsFlashing { get { return flashTimeLeft > 0f; } }
+    public bool IsDead { get; private set; }
 
     void Start()
     {
@@ -53,6 +60,8 @@ public class Health : MonoBehaviour
     // ===== 일반 공격 피격 =====
     public void TakeHit(AttackData data, Transform attacker)
     {
+        if (IsDead) return;   // KO 연출 중 추가타 무시
+
         int damage = data.damage;
         float knockback = data.knockbackForce;
         float stun = data.stunDuration;
@@ -81,7 +90,11 @@ public class Health : MonoBehaviour
 
         // --- 타격 반응 ---
         ApplyKnockback(attacker, knockback, upForce);
-        if (state != null) state.ApplyStun(stun);
+        if (state != null)
+        {
+            if (guarded) state.ApplyBlockStun(stun);   // 막았으면 방어 자세 유지
+            else state.ApplyStun(stun);
+        }
 
         CombatFeedback.Instance.HitStop(data.hitStopDuration);
         if (!guarded && data.shakeStrength > 0f)
@@ -89,14 +102,21 @@ public class Health : MonoBehaviour
 
         // --- 데미지 적용 ---
         if (damage > 0)
+        {
+            CombatFeedback.Instance.PlaySound(data.hitSound);
             ApplyDamage(damage, Color.red);
+        }
         else
+        {
+            CombatFeedback.Instance.PlaySound(guardSound);
             FlashColor(Color.cyan);   // 완전 가드 성공
+        }
     }
 
     // ===== 잡기 피격 (가드를 무시하고 관통) =====
     public void TakeGrabDamage(int damage)
     {
+        if (IsDead) return;
         Debug.Log(gameObject.name + " 잡혔다!");
         ApplyDamage(damage, Color.magenta);
     }
@@ -132,8 +152,16 @@ public class Health : MonoBehaviour
 
     void Die()
     {
+        if (IsDead) return;
+        IsDead = true;
         currentHealth = 0;
         Debug.Log(gameObject.name + " 쓰러짐!");
-        gameObject.SetActive(false);
+
+        // 바로 사라지지 않고 KO 연출(정지 -> 슬로모션) 뒤에 사라짐.
+        // 그 사이 움직이지 못하게 아주 긴 경직
+        if (state != null) state.ApplyStun(9999f);
+
+        if (Died != null) Died(this);
+        CombatFeedback.Instance.KO(gameObject);
     }
 }

@@ -26,4 +26,14 @@ public class AttackData
     public float hitStopDuration = 0.04f;  // 맞는 순간 화면 정지 시간
     public float stunDuration = 0.18f;     // 상대 피격 경직 시간
     public float shakeStrength = 0f;       // 카메라 흔들림 세기
+
+    [Header("효과음 (비워두면 소리 없음)")]
+    public AudioClip swingSound;           // 휘두를 때 (공격을 시작하는 순간)
+    public AudioClip hitSound;             // 맞았을 때 (가드당하면 상대의 가드 소리가 남)
+
+    // 보스 보정(데미지/사거리/속도)을 원본에 영향 없이 적용하려고 사본을 만듦
+    public AttackData Clone()
+    {
+        return (AttackData)MemberwiseClone();
+    }
 }

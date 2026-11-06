@@ -15,7 +15,6 @@ public class PlayerState : CombatantState
 
     private SpriteRenderer sr;
     private Color normalColor;
-    private Vector3 normalScale;
 
     private PlayerCombat combat;
     private Health hp;
@@ -26,7 +25,7 @@ public class PlayerState : CombatantState
         sr = GetComponent<SpriteRenderer>();
         if (sr != null) normalColor = sr.color;
 
-        normalScale = transform.localScale;
+        InitCrouchVisual();
 
         combat = GetComponent<PlayerCombat>();
         hp = GetComponent<Health>();
@@ -41,9 +40,17 @@ public class PlayerState : CombatantState
 
         if (canChangeState)
         {
-            isGuarding = Input.GetKey(KeyCode.A);
+            // 방어 = "상대 반대쪽" 키 유지 (상대가 오른쪽이면 A, 왼쪽이면 D)
+            KeyCode backKey = (controller != null) ? controller.BackKey : KeyCode.A;
+            isGuarding = Input.GetKey(backKey);
             isCrouching = Input.GetKey(KeyCode.S);
             if (isCrouching) isGuarding = false;   // 동시 입력 시 앉기 우선
+        }
+        else if (InBlockStun)
+        {
+            // 막는 중 경직: 방어 자세 유지 (키를 떼도 경직이 끝날 때까지는 막고 있음)
+            isGuarding = true;
+            isCrouching = false;
         }
         else
         {
@@ -56,9 +63,8 @@ public class PlayerState : CombatantState
 
     void UpdateVisual()
     {
-        // 앉기: 세로만 납작하게 (좌우 반전은 스케일이 아니라 flipX로 처리해서 충돌 없음)
-        float targetY = isCrouching ? normalScale.y * crouchScaleY : normalScale.y;
-        transform.localScale = new Vector3(normalScale.x, targetY, normalScale.z);
+        // 앉기: 세로만 납작하게 + 발 위치 보정 (좌우 반전은 flipX로 처리해서 충돌 없음)
+        UpdateCrouchVisual(crouchScaleY);
 
         if (sr == null) return;
 
@@ -69,7 +75,7 @@ public class PlayerState : CombatantState
         if (hp == null || !hp.IsFlashing)
         {
             if (isGrabbed) sr.color = grabbedColor;
-            else if (IsStunned) sr.color = stunColor;
+            else if (IsStunned && !InBlockStun) sr.color = stunColor;
             else if (isCrouching) sr.color = crouchColor;
             else if (isGuarding) sr.color = guardColor;
             else sr.color = normalColor;

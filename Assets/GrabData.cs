@@ -6,7 +6,8 @@ public class GrabData
 {
     public string grabName = "일반 잡기";
     public int damage = 35;
-    public float range = 1.0f;          // 잡기 성립 사거리
+    [Tooltip("내 몸 앞 끝에서 상대 몸까지 이 간격 안이면 잡힘 (몸 크기와 상관없음)")]
+    public float reach = 0.3f;
 
     [Header("프레임 (초)")]
     public float startup = 0.08f;       // 손 뻗는 시간
@@ -18,8 +19,9 @@ public class GrabData
     public float crouchDodgeRecovery = 0.55f;  // 앉기로 회피당함 - 상대 강공 확정
 
     [Header("붙잡은 상대 위치")]
-    public float holdOffset = 0.7f;        // 내 앞 몇 칸에 붙여둘지
-    public float holdHeightOffset = 0f;    // 높이 보정 (상대가 땅에 박히면 조절)
+    [Tooltip("붙잡은 상대를 내 몸 앞 끝에서 이만큼 떨어뜨려 둠 (몸과 몸 사이 간격)")]
+    public float holdGap = 0.05f;
+    public float holdHeightOffset = 0f;    // 높이 보정 (상대의 원래 높이 기준)
 
     [Header("던지기")]
     public float throwForce = 8f;   // 옆으로 날리는 힘
@@ -30,4 +32,8 @@ public class GrabData
     public float catchHitStop = 0.06f;   // 붙잡는 순간 정지
     public float finishHitStop = 0.14f;  // 마무리 타격 정지
     public float shake = 0.15f;
+
+    [Header("효과음 (비워두면 소리 없음)")]
+    public AudioClip catchSound;    // 붙잡는 순간
+    public AudioClip finishSound;   // 내던지는 순간
 }

@@ -3,13 +3,32 @@ using UnityEngine;
 
 public class HitBox : MonoBehaviour
 {
-    [Header("주인 태그 (자기 자신은 안 때리게)")]
+    [Header("주인 태그 (예비용)")]
+    [Tooltip("보통은 Activate 때 넘겨받은 주인(owner)으로 자기 편을 자동 구분함. 주인 정보가 없을 때만 이 태그를 씀.")]
     public string ownerTag = "Player";
 
     private AttackData currentData;
     private Transform ownerTransform;
     private BoxCollider2D box;
     private List<Collider2D> alreadyHit = new List<Collider2D>();
+
+    // 이번 공격이 누군가에게 닿았는가 (가드당한 것 포함). 콤보 이어가기 판정용.
+    // 공격이 끝나도 유지되고, 다음 공격 시작(ClearHitConfirm / Activate) 때 지워짐
+    public bool HitConfirmed { get; private set; }
+
+    // AttackData의 사거리 숫자는 "몸 폭 1칸(반폭 0.5)" 캐릭터 기준으로 만들어져 있음.
+    // 몸이 더 넓으면 그만큼 히트박스를 앞으로 밀어서, 몸 끝에서 같은 거리까지 닿게 함
+    // (이게 없으면 덩치 큰 적의 약공 판정이 자기 몸 안에 갇혀서 아무도 못 때림)
+    public const float DesignHalfWidth = 0.5f;
+
+    public static float BodyHalfWidth(Transform owner)
+    {
+        if (owner == null) return DesignHalfWidth;
+        foreach (Collider2D c in owner.GetComponents<Collider2D>())
+            if (!c.isTrigger) return c.bounds.extents.x;
+        return DesignHalfWidth;
+    }
+    public void ClearHitConfirm() { HitConfirmed = false; }
 
     void Awake()
     {
@@ -22,6 +41,7 @@ public class HitBox : MonoBehaviour
         currentData = data;
         ownerTransform = owner;
         alreadyHit.Clear();
+        HitConfirmed = false;
 
         if (box == null) box = GetComponent<BoxCollider2D>();
 
@@ -35,9 +55,10 @@ public class HitBox : MonoBehaviour
             float sy = Mathf.Abs(worldScale.y) < 0.0001f ? 1f : Mathf.Abs(worldScale.y);
 
             float sign = facingRight ? 1f : -1f;
+            float bodyShift = BodyHalfWidth(owner) - DesignHalfWidth;
 
             box.offset = new Vector2(
-                (data.hitBoxOffset.x * sign) / sx,
+                ((data.hitBoxOffset.x + bodyShift) * sign) / sx,
                 data.hitBoxOffset.y / sy
             );
             box.size = new Vector2(
@@ -55,16 +76,26 @@ public class HitBox : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    // 자기 편(주인 본인 또는 주인의 자식 오브젝트)인가
+    bool IsOwnSide(Collider2D other)
+    {
+        if (ownerTransform != null)
+            return other.transform == ownerTransform || other.transform.IsChildOf(ownerTransform);
+
+        return !string.IsNullOrEmpty(ownerTag) && other.CompareTag(ownerTag);
+    }
+
     void OnTriggerEnter2D(Collider2D other)
     {
         if (currentData == null) return;
-        if (other.CompareTag(ownerTag)) return;
+        if (IsOwnSide(other)) return;
         if (alreadyHit.Contains(other)) return;
 
         Health targetHealth = other.GetComponent<Health>();
         if (targetHealth != null)
         {
             alreadyHit.Add(other);
+            HitConfirmed = true;
             targetHealth.TakeHit(currentData, ownerTransform != null ? ownerTransform : transform);
         }
     }

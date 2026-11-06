@@ -210,7 +210,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f21096c7d17ba0448c772b4c6e21a10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitBox
-  damage: 10
   ownerTag: Enemy
 --- !u!1 &197463380
 GameObject:
@@ -225,7 +224,6 @@ GameObject:
   - component: {fileID: 197463381}
   - component: {fileID: 197463384}
   - component: {fileID: 197463385}
-  - component: {fileID: 197463388}
   - component: {fileID: 197463387}
   - component: {fileID: 197463386}
   m_Layer: 7
@@ -370,7 +368,11 @@ MonoBehaviour:
   maxHealth: 180
   currentHealth: 0
   guardDamageReduction: 1
+  guardKnockbackRatio: 0.5
+  guardStunRatio: 0.35
+  crouchHeavyMultiplier: 1.2
   hitFlashDuration: 0.1
+  guardSound: {fileID: 0}
 --- !u!50 &197463385
 Rigidbody2D:
   serializedVersion: 5
@@ -411,21 +413,173 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   target: {fileID: 0}
-  moveSpeed: 3
-  attackRange: 2
-  preferredDistance: 1
-  decisionInterval: 1.2
-  decisionRandomness: 0.4
+  preset: 2
+  profile:
+    bossName: "\uBCF4\uC2A4"
+    preferredDistance: 1
+    closeRange: 1.4
+    midRange: 3.5
+    moveSpeed: 3
+    dashSpeed: 10
+    dashDuration: 0.2
+    backstepSpeed: 6
+    backstepDuration: 0.15
+    thinkInterval: 0.35
+    thinkRandomness: 0.15
+    reactionTime: 0.25
+    mistakeChance: 0.3
+    punishChance: 0.4
+    reactGuardChance: 0.3
+    guardAfterHitChance: 0.6
+    telegraphTime: 0.25
+    comboChance: 0.5
+    pressureGrabChance: 0.25
+    restAfterBigMove: 0.5
+    wLight: 3
+    wMedium: 2
+    wHeavy: 1
+    wGrab: 1
+    wGuard: 2
+    wCrouch: 1
+    wBackstep: 0.5
+    wApproach: 3
+    wDashIn: 1
+    wPoke: 1
+    wWait: 1
+    wRetreat: 0
+    wFarApproach: 3
+    wFarDash: 1
+    wFarWait: 0.3
+    adaptStrength: 0.5
+    memoryTime: 6
+    damageBonus: 0
+    rangeBonusPercent: 0
+    attackSpeedPercent: 0
+    guardHoldTime: 0.6
+    crouchHoldTime: 0.5
+    waitTime: 0.4
+  usePhase2: 0
+  phase2HealthRatio: 0.5
+  phase2Preset: 4
+  phase2Profile:
+    bossName: "\uBCF4\uC2A4"
+    preferredDistance: 1
+    closeRange: 1.4
+    midRange: 3.5
+    moveSpeed: 3
+    dashSpeed: 10
+    dashDuration: 0.2
+    backstepSpeed: 6
+    backstepDuration: 0.15
+    thinkInterval: 0.35
+    thinkRandomness: 0.15
+    reactionTime: 0.25
+    mistakeChance: 0.3
+    punishChance: 0.4
+    reactGuardChance: 0.3
+    guardAfterHitChance: 0.6
+    telegraphTime: 0.25
+    comboChance: 0.5
+    pressureGrabChance: 0.25
+    restAfterBigMove: 0.5
+    wLight: 3
+    wMedium: 2
+    wHeavy: 1
+    wGrab: 1
+    wGuard: 2
+    wCrouch: 1
+    wBackstep: 0.5
+    wApproach: 3
+    wDashIn: 1
+    wPoke: 1
+    wWait: 1
+    wRetreat: 0
+    wFarApproach: 3
+    wFarDash: 1
+    wFarWait: 0.3
+    adaptStrength: 0.5
+    memoryTime: 6
+    damageBonus: 0
+    rangeBonusPercent: 0
+    attackSpeedPercent: 0
+    guardHoldTime: 0.6
+    crouchHoldTime: 0.5
+    waitTime: 0.4
+  difficulty: 2
+  moveSpeedMultiplier: 2
   hitBox: {fileID: 0}
-  attackDamage: 12
-  attackStartup: 0.15
-  attackActive: 0.1
-  attackRecovery: 0.3
-  chanceAttack: 0.5
-  chanceGuard: 0.25
-  chanceCrouch: 0.25
-  guardHoldTime: 0.8
-  crouchHoldTime: 0.8
+  lightAttack:
+    attackName: "\uC801 \uC57D\uACF5"
+    damage: 10
+    isHeavy: 0
+    startup: 0.06
+    active: 0.06
+    recovery: 0.16
+    hitBoxOffset: {x: 0.65, y: 0.1}
+    hitBoxSize: {x: 0.7, y: 0.4}
+    knockbackForce: 2.5
+    knockbackUp: 0
+    hitStopDuration: 0.03
+    stunDuration: 0.16
+    shakeStrength: 0
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: 4f74337fc75968e42a16126cf90b2b15, type: 3}
+  mediumAttack:
+    attackName: "\uC801 \uC911\uACF5"
+    damage: 20
+    isHeavy: 0
+    startup: 0.12
+    active: 0.08
+    recovery: 0.26
+    hitBoxOffset: {x: 0.85, y: 0.05}
+    hitBoxSize: {x: 0.9, y: 0.5}
+    knockbackForce: 4.5
+    knockbackUp: 0
+    hitStopDuration: 0.05
+    stunDuration: 0.24
+    shakeStrength: 0.05
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: 026df59847568124886f25a2f567948b, type: 3}
+  heavyAttack:
+    attackName: "\uC801 \uAC15\uACF5"
+    damage: 30
+    isHeavy: 1
+    startup: 0.22
+    active: 0.1
+    recovery: 0.42
+    hitBoxOffset: {x: 1.1, y: 0}
+    hitBoxSize: {x: 1.2, y: 0.6}
+    knockbackForce: 8
+    knockbackUp: 2
+    hitStopDuration: 0.09
+    stunDuration: 0.4
+    shakeStrength: 0.15
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: edff087013ab92e4bb605ed4e96863d6, type: 3}
+  grab:
+    grabName: "\uC801 \uC77C\uBC18 \uC7A1\uAE30"
+    damage: 35
+    reach: 0.3
+    startup: 0.08
+    holdDuration: 0.4
+    recovery: 0.25
+    whiffRecovery: 0.3
+    crouchDodgeRecovery: 0.55
+    holdGap: 0.05
+    holdHeightOffset: 0
+    throwForce: 4
+    throwUp: 2
+    throwStun: 0.6
+    catchHitStop: 0.06
+    finishHitStop: 0.14
+    shake: 0.15
+    catchSound: {fileID: 0}
+    finishSound: {fileID: 0}
+  thinking: 
+  habitGuard: 0
+  habitAttack: 0
+  habitGrab: 0
+  habitCrouch: 0
 --- !u!114 &197463387
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -440,23 +594,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   isGuarding: 0
   isCrouching: 0
+  stunTimeLeft: 0
+  isGrabbed: 0
+  grabbedBy: {fileID: 0}
+  windup: 0
   guardColor: {r: 0.28093272, g: 0.66664964, b: 0.79622644, a: 1}
   crouchColor: {r: 1, g: 1, b: 0.88113207, a: 1}
+  stunColor: {r: 1, g: 0.55, b: 0.55, a: 1}
+  grabbedColor: {r: 0.8, g: 0.3, b: 0.9, a: 1}
+  attackWindupColor: {r: 1, g: 0.95, b: 0.25, a: 1}
+  grabWindupColor: {r: 0.7, g: 0.3, b: 1, a: 1}
+  windupBlinkInterval: 0.08
   crouchScaleY: 0.6
---- !u!114 &197463388
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 197463380}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ab987444e5b844e46bd95eaa497f8944, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  isGuarding: 0
-  isCrouching: 0
 --- !u!4 &206007354 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4552824978108353430, guid: 0f0272f77b1084e4393180c0e48587a2, type: 3}
@@ -523,7 +672,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 9
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -548,7 +697,7 @@ Transform:
   m_GameObject: {fileID: 519420028}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalPosition: {x: 0, y: 0, z: -15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -685,8 +834,8 @@ Transform:
   m_GameObject: {fileID: 1467392635}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -2.1591, z: 0}
-  m_LocalScale: {x: 20, y: 3.3183, z: 1}
+  m_LocalPosition: {x: 11.3241, y: -2.1591, z: 0}
+  m_LocalScale: {x: 98.75167, y: 3.3183, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -708,7 +857,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f21096c7d17ba0448c772b4c6e21a10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  damage: 10
   ownerTag: Player
 --- !u!61 &2057626251
 BoxCollider2D:
@@ -774,34 +922,96 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   hitBox: {fileID: 2057626250}
-  lightDamage: 12
-  lightStartup: 0.05
-  lightActive: 0.08
-  lightRecovery: 0.06
-  mediumDamage: 22
-  mediumStartup: 0.1
-  mediumActive: 0.1
-  mediumRecovery: 0.22
-  heavyDamage: 32
-  heavyStartup: 0.2
-  heavyActive: 0.12
-  heavyRecovery: 0.4
-  grabPoint: {fileID: 0}
-  grabRange: 1
-  specialGrabRange: 0.8
-  enemyLayer:
-    serializedVersion: 2
-    m_Bits: 128
-  grabDamage: 35
-  specialGrabDamage: 50
-  comboInputWindow: 0.15
-  specialGrabWindow: 0.45
-  grabStartup: 0.08
-  grabHitRecovery: 0.18
-  grabWhiffRecoveryLight: 0.3
-  specialGrabStartup: 0.1
-  specialGrabHitRecovery: 0.22
-  grabWhiffRecoveryHeavy: 0.55
+  lightAttack:
+    attackName: "\uC57D\uACF5"
+    damage: 12
+    isHeavy: 0
+    startup: 0.04
+    active: 0.06
+    recovery: 0.1
+    hitBoxOffset: {x: 0.65, y: 0.1}
+    hitBoxSize: {x: 0.7, y: 0.4}
+    knockbackForce: 2.5
+    knockbackUp: 0
+    hitStopDuration: 0.03
+    stunDuration: 0.14
+    shakeStrength: 0
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: 4f74337fc75968e42a16126cf90b2b15, type: 3}
+  mediumAttack:
+    attackName: "\uC911\uACF5"
+    damage: 22
+    isHeavy: 0
+    startup: 0.09
+    active: 0.09
+    recovery: 0.2
+    hitBoxOffset: {x: 0.85, y: 0.05}
+    hitBoxSize: {x: 0.9, y: 0.5}
+    knockbackForce: 5
+    knockbackUp: 0
+    hitStopDuration: 0.06
+    stunDuration: 0.26
+    shakeStrength: 0.06
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: 026df59847568124886f25a2f567948b, type: 3}
+  heavyAttack:
+    attackName: "\uAC15\uACF5"
+    damage: 32
+    isHeavy: 1
+    startup: 0.18
+    active: 0.11
+    recovery: 0.38
+    hitBoxOffset: {x: 1.1, y: 0}
+    hitBoxSize: {x: 1.2, y: 0.6}
+    knockbackForce: 9
+    knockbackUp: 2.5
+    hitStopDuration: 0.1
+    stunDuration: 0.45
+    shakeStrength: 0.18
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: edff087013ab92e4bb605ed4e96863d6, type: 3}
+  normalGrab:
+    grabName: "\uC77C\uBC18 \uC7A1\uAE30"
+    damage: 35
+    reach: 0.3
+    startup: 0.08
+    holdDuration: 0.4
+    recovery: 0.25
+    whiffRecovery: 0.3
+    crouchDodgeRecovery: 0.55
+    holdGap: 0.05
+    holdHeightOffset: 0
+    throwForce: 4
+    throwUp: 2
+    throwStun: 0.6
+    catchHitStop: 0.06
+    finishHitStop: 0.14
+    shake: 0.15
+    catchSound: {fileID: 0}
+    finishSound: {fileID: 0}
+  specialGrab:
+    grabName: "\uD2B9\uC218 \uC7A1\uAE30"
+    damage: 45
+    reach: 0.15
+    startup: 0.1
+    holdDuration: 0.65
+    recovery: 0.3
+    whiffRecovery: 0.55
+    crouchDodgeRecovery: 0.55
+    holdGap: 0.05
+    holdHeightOffset: 0
+    throwForce: 6.5
+    throwUp: 3.5
+    throwStun: 0.9
+    catchHitStop: 0.08
+    finishHitStop: 0.2
+    shake: 0.3
+    catchSound: {fileID: 0}
+    finishSound: {fileID: 0}
+  grabSimultaneousWindow: 0.1
+  specialSequenceWindow: 0.45
+  inputBufferTime: 0.12
+  comboChain: 1
 --- !u!114 &2139631648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -814,17 +1024,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 07a47d5025b7edd4ba473e8e76c1eba5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  moveSpeed: 5
-  jumpForce: 5
+  opponent: {fileID: 0}
+  moveSpeed: 10
+  jumpHeight: 2.5
+  jumpTimeToApex: 0.32
+  jumpBufferTime: 0.12
+  coyoteTime: 0.08
   groundCheck: {fileID: 206007354}
   groundCheckRadius: 0.2
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  dashSpeed: 15
+  dashSpeed: 30
   dashDuration: 0.15
   dashCooldown: 0.5
   doubleTapTime: 0.3
+  turnDeadZone: 0.1
 --- !u!114 &2139631649
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -839,8 +1054,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerState
   isGuarding: 0
   isCrouching: 0
+  stunTimeLeft: 0
+  isGrabbed: 0
+  grabbedBy: {fileID: 0}
   guardColor: {r: 0.4, g: 0.7, b: 1, a: 1}
   crouchColor: {r: 0.7, g: 0.7, b: 0.4, a: 1}
+  stunColor: {r: 1, g: 0.55, b: 0.55, a: 1}
+  grabbedColor: {r: 0.8, g: 0.3, b: 0.9, a: 1}
   crouchScaleY: 0.6
 --- !u!114 &2139631650
 MonoBehaviour:
@@ -857,7 +1077,11 @@ MonoBehaviour:
   maxHealth: 180
   currentHealth: 0
   guardDamageReduction: 1
+  guardKnockbackRatio: 0.5
+  guardStunRatio: 0.35
+  crouchHeavyMultiplier: 1.2
   hitFlashDuration: 0.1
+  guardSound: {fileID: 0}
 --- !u!1001 &8966021137843108078
 PrefabInstance:
   m_ObjectHideFlags: 0
