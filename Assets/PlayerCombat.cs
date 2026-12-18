@@ -267,8 +267,11 @@ public class PlayerCombat : MonoBehaviour
         }
 
         // 2) U→I→O 순서 입력 완성 -> 특수 잡기 (약공/중공 도중이면 캔슬)
+        //    단, 앞 공격이 깨끗하게 맞았으면 O는 강공 콤보 (아래 3번으로)
+        //    막혔거나 안 닿았으면 특수 잡기 (가드 뚫기 / 헛잡기)
         bool cancelable = currentAction == Action.Light || currentAction == Action.Medium;
-        if (SequenceOrderOK() && lastUTime > sequenceUsedTime && (!IsAttacking || cancelable))
+        bool comboLanded = cancelable && hitBox != null && hitBox.HitConfirmed && !hitBox.LastHitGuarded;
+        if (!comboLanded && SequenceOrderOK() && lastUTime > sequenceUsedTime && (!IsAttacking || cancelable))
         {
             StartSpecialGrab();
             return;

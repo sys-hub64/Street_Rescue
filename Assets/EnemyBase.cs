@@ -102,6 +102,7 @@ public class EnemyBase : MonoBehaviour
     private EnemyState visual;
     private Health myHealth;
     private GrabHandler grabHandler;
+    private SandbagTutorial sandbag;   // 붙어 있으면 공격하지 않는 샌드백
 
     // ----- 상대 정보 -----
     private CombatantState targetState;
@@ -196,6 +197,15 @@ public class EnemyBase : MonoBehaviour
         Collider2D myBody = GrabHandler.GetBody(transform);
         if (myBody != null) myHalfWidth = myBody.bounds.extents.x;
 
+        // 샌드백: 성격표는 기본값, 이름만 바꿈 (공격·이동 생각은 Update에서 건너뜀)
+        sandbag = GetComponent<SandbagTutorial>();
+        if (sandbag != null)
+        {
+            preset = BossPreset.Custom;
+            usePhase2 = false;
+            profile.bossName = "샌드백";
+        }
+
         if (preset != BossPreset.Custom) profile = BossProfile.FromPreset(preset);
         if (preset == BossPreset.Dirty) usePhase2 = true;
         if (usePhase2 && phase2Preset != BossPreset.Custom) phase2Profile = BossProfile.FromPreset(phase2Preset);
@@ -241,6 +251,15 @@ public class EnemyBase : MonoBehaviour
             if (isActing) StopAction();
             moveMode = Move.Stop;
             thinking = "대기";
+            return;
+        }
+
+        // 샌드백: 제자리에서 상대만 바라봄. 자세(서기/막기/앉기)는 SandbagTutorial이 정함
+        if (sandbag != null)
+        {
+            if (isActing) StopAction();
+            moveMode = Move.Stop;
+            thinking = "샌드백";
             return;
         }
 

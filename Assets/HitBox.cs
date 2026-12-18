@@ -16,6 +16,10 @@ public class HitBox : MonoBehaviour
     // 공격이 끝나도 유지되고, 다음 공격 시작(ClearHitConfirm / Activate) 때 지워짐
     public bool HitConfirmed { get; private set; }
 
+    // 마지막으로 닿은 순간 상대가 막고 있었는가. U→I→O에서 콤보/특수 잡기를 고를 때 씀
+    // (맞았으면 강공 콤보, 막혔으면 특수 잡기로 가드 뚫기)
+    public bool LastHitGuarded { get; private set; }
+
     // AttackData의 사거리 숫자는 "몸 폭 1칸(반폭 0.5)" 캐릭터 기준으로 만들어져 있음.
     // 몸이 더 넓으면 그만큼 히트박스를 앞으로 밀어서, 몸 끝에서 같은 거리까지 닿게 함
     // (이게 없으면 덩치 큰 적의 약공 판정이 자기 몸 안에 갇혀서 아무도 못 때림)
@@ -28,7 +32,7 @@ public class HitBox : MonoBehaviour
             if (!c.isTrigger) return c.bounds.extents.x;
         return DesignHalfWidth;
     }
-    public void ClearHitConfirm() { HitConfirmed = false; }
+    public void ClearHitConfirm() { HitConfirmed = false; LastHitGuarded = false; }
 
     void Awake()
     {
@@ -42,6 +46,7 @@ public class HitBox : MonoBehaviour
         ownerTransform = owner;
         alreadyHit.Clear();
         HitConfirmed = false;
+        LastHitGuarded = false;
 
         if (box == null) box = GetComponent<BoxCollider2D>();
 
@@ -96,6 +101,9 @@ public class HitBox : MonoBehaviour
         {
             alreadyHit.Add(other);
             HitConfirmed = true;
+            // 맞고 나면 상태가 바뀔 수 있으니, 닿은 순간의 방어 여부를 먼저 기록
+            CombatantState st = other.GetComponent<CombatantState>();
+            LastHitGuarded = st != null && st.isGuarding;
             targetHealth.TakeHit(currentData, ownerTransform != null ? ownerTransform : transform);
         }
     }

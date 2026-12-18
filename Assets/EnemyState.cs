@@ -45,8 +45,9 @@ public class EnemyState : CombatantState
 
         if (hp == null || !hp.IsFlashing)
         {
-            if (isGrabbed) sr.color = grabbedColor;
-            else if (IsStunned && !InBlockStun) sr.color = stunColor;
+            // 잡힘(보라)·앉기(노랑) 색은 뺌: 잡기 예고(보라)·공격 예고(노랑)와 헷갈려서
+            // 앉기는 몸이 납작해지는 연출만으로 보임. 색 하나 = 뜻 하나
+            if (IsStunned && !InBlockStun) sr.color = stunColor;
             else if (windup != Windup.None)
             {
                 // 번쩍번쩍 - 그냥 색만 바뀌는 것보다 눈에 훨씬 잘 띔
@@ -54,7 +55,6 @@ public class EnemyState : CombatantState
                 Color wc = (windup == Windup.Grab) ? grabWindupColor : attackWindupColor;
                 sr.color = on ? wc : normalColor;
             }
-            else if (isCrouching) sr.color = crouchColor;
             else if (isGuarding) sr.color = guardColor;
             else sr.color = normalColor;
         }
