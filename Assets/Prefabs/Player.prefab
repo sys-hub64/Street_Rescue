@@ -12,10 +12,13 @@ GameObject:
   - component: {fileID: 7153511099910294396}
   - component: {fileID: 4558456608413790479}
   - component: {fileID: 7249838855523291523}
-  - component: {fileID: 3891608828096908058}
+  - component: {fileID: 7539658986478701126}
+  - component: {fileID: 596175209655582049}
+  - component: {fileID: 3624965477514718672}
+  - component: {fileID: 7133195113016433442}
   m_Layer: 0
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -30,7 +33,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4552824978108353430}
@@ -168,7 +171,7 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
---- !u!114 &3891608828096908058
+--- !u!114 &7539658986478701126
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -177,20 +180,170 @@ MonoBehaviour:
   m_GameObject: {fileID: 1912042632860156822}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2b7c2b20d16682f4db152f2cd1c4c1bd, type: 3}
+  m_Script: {fileID: 11500000, guid: 1edce1a02e5e563418d0a4767dfe7c23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  moveSpeed: 5
-  jumpForce: 8
+  hitBox: {fileID: 9025538933289230294}
+  lightAttack:
+    attackName: "\uC57D\uACF5"
+    damage: 12
+    isHeavy: 0
+    startup: 0.04
+    active: 0.06
+    recovery: 0.1
+    hitBoxOffset: {x: 0.65, y: 0.1}
+    hitBoxSize: {x: 0.7, y: 0.4}
+    knockbackForce: 2.5
+    knockbackUp: 0
+    hitStopDuration: 0.03
+    stunDuration: 0.14
+    shakeStrength: 0
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: 4f74337fc75968e42a16126cf90b2b15, type: 3}
+  mediumAttack:
+    attackName: "\uC911\uACF5"
+    damage: 22
+    isHeavy: 0
+    startup: 0.09
+    active: 0.09
+    recovery: 0.2
+    hitBoxOffset: {x: 0.85, y: 0.05}
+    hitBoxSize: {x: 0.9, y: 0.5}
+    knockbackForce: 5
+    knockbackUp: 0
+    hitStopDuration: 0.06
+    stunDuration: 0.26
+    shakeStrength: 0.06
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: 026df59847568124886f25a2f567948b, type: 3}
+  heavyAttack:
+    attackName: "\uAC15\uACF5"
+    damage: 32
+    isHeavy: 1
+    startup: 0.18
+    active: 0.11
+    recovery: 0.38
+    hitBoxOffset: {x: 1.1, y: 0}
+    hitBoxSize: {x: 1.2, y: 0.6}
+    knockbackForce: 9
+    knockbackUp: 2.5
+    hitStopDuration: 0.1
+    stunDuration: 0.45
+    shakeStrength: 0.18
+    swingSound: {fileID: 0}
+    hitSound: {fileID: 8300000, guid: edff087013ab92e4bb605ed4e96863d6, type: 3}
+  normalGrab:
+    grabName: "\uC77C\uBC18 \uC7A1\uAE30"
+    damage: 35
+    reach: 0.3
+    startup: 0.08
+    holdDuration: 0.4
+    recovery: 0.25
+    whiffRecovery: 0.3
+    crouchDodgeRecovery: 0.55
+    holdGap: 0.05
+    holdHeightOffset: 0
+    throwForce: 4
+    throwUp: 2
+    throwStun: 0.6
+    catchHitStop: 0.06
+    finishHitStop: 0.14
+    shake: 0.15
+    catchSound: {fileID: 0}
+    finishSound: {fileID: 0}
+  specialGrab:
+    grabName: "\uD2B9\uC218 \uC7A1\uAE30"
+    damage: 45
+    reach: 0.15
+    startup: 0.1
+    holdDuration: 0.65
+    recovery: 0.3
+    whiffRecovery: 0.55
+    crouchDodgeRecovery: 0.55
+    holdGap: 0.05
+    holdHeightOffset: 0
+    throwForce: 6.5
+    throwUp: 3.5
+    throwStun: 0.9
+    catchHitStop: 0.08
+    finishHitStop: 0.2
+    shake: 0.3
+    catchSound: {fileID: 0}
+    finishSound: {fileID: 0}
+  grabSimultaneousWindow: 0.1
+  specialSequenceWindow: 0.45
+  inputBufferTime: 0.12
+  comboChain: 1
+--- !u!114 &596175209655582049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1912042632860156822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 07a47d5025b7edd4ba473e8e76c1eba5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  opponent: {fileID: 0}
+  moveSpeed: 10
+  jumpHeight: 2.5
+  jumpTimeToApex: 0.32
+  jumpBufferTime: 0.12
+  coyoteTime: 0.08
   groundCheck: {fileID: 4552824978108353430}
   groundCheckRadius: 0.2
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  dashSpeed: 15
+  dashSpeed: 30
   dashDuration: 0.15
   dashCooldown: 0.5
   doubleTapTime: 0.3
+  turnDeadZone: 0.1
+--- !u!114 &3624965477514718672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1912042632860156822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5521e6625e8f6b849b4ec0a1e478e490, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerState
+  isGuarding: 0
+  isCrouching: 0
+  stunTimeLeft: 0
+  isGrabbed: 0
+  grabbedBy: {fileID: 0}
+  guardColor: {r: 0.4, g: 0.7, b: 1, a: 1}
+  crouchColor: {r: 0.7, g: 0.7, b: 0.4, a: 1}
+  stunColor: {r: 1, g: 0.55, b: 0.55, a: 1}
+  grabbedColor: {r: 0.8, g: 0.3, b: 0.9, a: 1}
+  crouchScaleY: 0.6
+--- !u!114 &7133195113016433442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1912042632860156822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b443e5b6df1cc574d9baebb60e0b916b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHealth: 180
+  currentHealth: 0
+  guardDamageReduction: 1
+  guardKnockbackRatio: 0.5
+  guardStunRatio: 0.35
+  crouchHeavyMultiplier: 1.2
+  hitFlashDuration: 0.1
+  guardSound: {fileID: 0}
 --- !u!1 &5428096496874588943
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,6 +353,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8602974402608313333}
+  - component: {fileID: 4169545478187595331}
+  - component: {fileID: 9025538933289230294}
   m_Layer: 0
   m_Name: HitBox
   m_TagString: Untagged
@@ -216,12 +371,71 @@ Transform:
   m_GameObject: {fileID: 5428096496874588943}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.7, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8525845965084994263}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!61 &4169545478187595331
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5428096496874588943}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0.57, y: 0.018529415}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2.023695, y: 1.4258957}
+  m_EdgeRadius: 0
+--- !u!114 &9025538933289230294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5428096496874588943}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f21096c7d17ba0448c772b4c6e21a10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  ownerTag: Player
 --- !u!1 &5454260266600233580
 GameObject:
   m_ObjectHideFlags: 0
