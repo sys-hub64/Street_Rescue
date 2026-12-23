@@ -62,8 +62,8 @@ public class MatchManager : MonoBehaviour
 
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (FindFirstObjectByType<MatchManager>() != null) return;   // 이미 씬에 있음
-        if (FindFirstObjectByType<EnemyBase>() == null) return;      // 전투 씬이 아님 (메뉴 등)
+        MatchManager existing = FindFirstObjectByType<MatchManager>();
+        if (existing != null && existing.gameObject.scene == scene) return;   // 새 장면에 이미 있음 (지워지는 중인 옛 장면 것은 무시)        if (FindFirstObjectByType<EnemyBase>() == null) return;      // 전투 씬이 아님 (메뉴 등)
         if (GameObject.FindGameObjectWithTag("Player") == null) return;
 
         GameObject go = new GameObject("MatchManager (auto)");
@@ -83,6 +83,10 @@ public class MatchManager : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        // 자동 생성되면 Inspector의 Font 칸을 채울 수 없으니, 한글 폰트를 자동으로 불러옴
+        if (font == null) font = Resources.Load<Font>("Fonts/GameFont");
+        if (font == null)
+            Debug.LogWarning("한글 폰트가 없어서 글자가 깨질 수 있음: Assets/Resources/Fonts/GameFont.ttf 를 넣어 주세요");
     }
 
     void OnDestroy()
@@ -197,7 +201,7 @@ public class MatchManager : MonoBehaviour
         if (enemyAI != null)
         {
             GUIStyle diff = MakeStyle(Mathf.RoundToInt(2.4f * u), TextAnchor.UpperCenter, new Color(1f, 1f, 1f, 0.85f));
-            DrawShadowLabel(new Rect(0, margin, Screen.width, 4f * u),
+            DrawShadowLabel("difficulty", new Rect(0, margin, Screen.width, 4f * u),
                             "난이도: " + DifficultyName(enemyAI.CurrentDifficulty), diff, u);
         }
 
@@ -212,13 +216,13 @@ public class MatchManager : MonoBehaviour
         if (big != "")
         {
             GUIStyle bigStyle = MakeStyle(Mathf.RoundToInt(12f * u), TextAnchor.MiddleCenter, Color.white);
-            DrawShadowLabel(new Rect(0, Screen.height * 0.30f, Screen.width, 16f * u), big, bigStyle, u);
+            DrawShadowLabel("big", new Rect(0, Screen.height * 0.30f, Screen.width, 16f * u), big, bigStyle, u);
         }
 
         if (phase == Phase.Result)
         {
             GUIStyle sub = MakeStyle(Mathf.RoundToInt(4f * u), TextAnchor.MiddleCenter, Color.white);
-            DrawShadowLabel(new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 6f * u),
+            DrawShadowLabel("restart", new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 6f * u),
                             restartKey + " 키: 다시 하기", sub, u);
         }
 
@@ -230,7 +234,7 @@ public class MatchManager : MonoBehaviour
                 "A/D 이동   W 점프   앞키 두 번 대시   뒤키 유지 방어   S 앉기\n" +
                 "U 약공   I 중공   O 강공   U+I 잡기   U→I→O 특수 잡기\n" +
                 restartKey + " 재시작   1/2/3 난이도(쉬움/보통/어려움)   " + toggleControlsKey + " 안내 숨기기";
-            DrawShadowLabel(new Rect(margin, Screen.height - margin - 12f * u, Screen.width, 12f * u), text, small, u);
+            DrawShadowLabel("controls", new Rect(margin, Screen.height - margin - 12f * u, Screen.width, 12f * u), text, small, u);
         }
     }
 
@@ -260,7 +264,7 @@ public class MatchManager : MonoBehaviour
 
         GUIStyle s = MakeStyle(Mathf.RoundToInt(2.6f * u),
                                rightSide ? TextAnchor.UpperRight : TextAnchor.UpperLeft, Color.white);
-        DrawShadowLabel(new Rect(r.x, r.yMax + 0.5f * u, r.width, 4f * u), label + "   " + number, s, u);
+        DrawShadowLabel(rightSide ? "hp-enemy" : "hp-player", new Rect(r.x, r.yMax + 0.5f * u, r.width, 4f * u), label + "   " + number, s, u);
     }
 
     GUIStyle MakeStyle(int size, TextAnchor anchor, Color color)
@@ -268,18 +272,16 @@ public class MatchManager : MonoBehaviour
         GUIStyle s = new GUIStyle(GUI.skin.label);
         s.fontSize = Mathf.Max(8, size);
         s.alignment = anchor;
-        s.fontStyle = FontStyle.Bold;
+        s.fontStyle = (font != null) ? FontStyle.Normal : FontStyle.Bold;   // 폰트가 이미 굵어서 두 번 굵게 하지 않음
         s.normal.textColor = color;
         if (font != null) s.font = font;
         return s;
     }
 
-    void DrawShadowLabel(Rect r, string text, GUIStyle style, float u)
+    // 글자는 정식 UI 글자(HudText)로 그림. OnGUI의 GUI.Label은 한글에 상자가 생기고 받침이 잘려서 안 씀
+    // id: 글자 칸 이름 (칸마다 달라야 함)
+    void DrawShadowLabel(string id, Rect r, string text, GUIStyle style, float u)
     {
-        Color c = style.normal.textColor;
-        style.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
-        GUI.Label(new Rect(r.x + 0.3f * u, r.y + 0.3f * u, r.width, r.height), text, style);
-        style.normal.textColor = c;
-        GUI.Label(r, text, style);
+        HudText.Draw(id, r, text, style.fontSize, style.alignment, style.normal.textColor, font, true);
     }
 }

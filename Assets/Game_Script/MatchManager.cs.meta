@@ -1,2 +1,16 @@
 fileFormatVersion: 2
 guid: e2d43a3e69fdd504abb87d2af4231753
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - player: {instanceID: 0}
+  - enemy: {instanceID: 0}
+  - font: {fileID: 12800000, guid: 841b4bd9408f8064e994537ce29b1704, type: 3}
+  - fightSound: {instanceID: 0}
+  - koSound: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

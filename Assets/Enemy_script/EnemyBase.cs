@@ -116,6 +116,10 @@ public class EnemyBase : MonoBehaviour
     private AttackData curLight, curMedium, curHeavy;   // 보스 보정이 적용된 사본
     private bool inPhase2 = false;
 
+    // 그림 교체용 (CharacterSprites): 지금 휘두르는 공격과 선딜 시작 시각 (예고 중엔 아주 큰 값)
+    private AttackData animAttack;
+    private float animStart;
+
     // ----- 행동 -----
     private enum Act { None, Light, Medium, Heavy, Grab, Guard, Crouch, Backstep, Approach, DashIn, Poke, Wait, Retreat }
     private enum Move { Stop, Neutral, Toward, Away }
@@ -158,6 +162,22 @@ public class EnemyBase : MonoBehaviour
     public bool IsPhase2 { get { return inPhase2; } }
     public string BossName { get { return (p != null) ? p.bossName : profile.bossName; } }
     public string Thinking { get { return thinking; } }
+
+    // 그림 교체(CharacterSprites)용
+    public AnimMove CurrentAnimMove
+    {
+        get
+        {
+            if (grabHandler != null && grabHandler.IsGrabbing) return AnimMove.Grab;
+            if (visual != null && visual.windup == EnemyState.Windup.Grab) return AnimMove.Grab;   // 잡기 예고 = 손 뻗는 그림
+            if (animAttack == null) return AnimMove.None;
+            if (animAttack == curHeavy) return AnimMove.Heavy;
+            if (animAttack == curMedium) return AnimMove.Medium;
+            return AnimMove.Light;
+        }
+    }
+    public float AnimMoveStart { get { return animStart; } }
+    public AttackData AnimAttack { get { return animAttack; } }
 
     bool HasTarget { get { return target != null && target.gameObject.activeInHierarchy; } }
 
@@ -601,6 +621,7 @@ public class EnemyBase : MonoBehaviour
         actionRoutine = null;
         moveMode = Move.Neutral;
         SetWindup(EnemyState.Windup.None);
+        animAttack = null;
         thinkTimer = p.thinkInterval * 0.5f;
     }
 
@@ -616,6 +637,7 @@ public class EnemyBase : MonoBehaviour
         if (hitBox != null) hitBox.Deactivate();
         if (grabHandler != null && grabHandler.IsGrabbing) grabHandler.CancelGrab();
         SetWindup(EnemyState.Windup.None);
+        animAttack = null;
         if (state != null)
         {
             if (!state.InBlockStun) state.isGuarding = false;
@@ -726,6 +748,8 @@ public class EnemyBase : MonoBehaviour
     IEnumerator AttackSteps(AttackData a, float telegraphScale)
     {
         moveMode = Move.Stop;
+        animAttack = a;
+        animStart = float.MaxValue;   // 예고 중: 준비 그림 유지
 
         if (telegraphScale > 0f)
         {
@@ -733,6 +757,8 @@ public class EnemyBase : MonoBehaviour
             yield return new WaitForSeconds(p.telegraphTime * telegraphScale);
             SetWindup(EnemyState.Windup.None);
         }
+
+        animStart = Time.time;   // 여기서부터 선딜
 
         // 휘두르는 소리는 예고가 끝나고 실제로 휘두르기 시작할 때
         CombatFeedback.Instance.PlaySound(a.swingSound);
@@ -759,6 +785,7 @@ public class EnemyBase : MonoBehaviour
         }
 
         yield return new WaitForSeconds(a.recovery);
+        animAttack = null;
 
         // 가드 압박: 막혔으면 상대 가드 경직이 풀리는 순간 잡기로 섞음 (짧은 예고)
         if (blocked && Random.value < p.pressureGrabChance && Dist() <= grab.reach + 0.25f)

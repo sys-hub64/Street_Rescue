@@ -23,11 +23,16 @@ public class PlayerCombat : MonoBehaviour
     {
         attackName = "약공",
         damage = 12,
-        startup = 0.04f, active = 0.06f, recovery = 0.10f,
+        startup = 0.04f,
+        active = 0.06f,
+        recovery = 0.10f,
         hitBoxOffset = new Vector2(0.65f, 0.1f),
         hitBoxSize = new Vector2(0.7f, 0.4f),
-        knockbackForce = 2.5f, knockbackUp = 0f,
-        hitStopDuration = 0.03f, stunDuration = 0.14f, shakeStrength = 0f,
+        knockbackForce = 2.5f,
+        knockbackUp = 0f,
+        hitStopDuration = 0.03f,
+        stunDuration = 0.14f,
+        shakeStrength = 0f,
         isHeavy = false
     };
 
@@ -36,11 +41,16 @@ public class PlayerCombat : MonoBehaviour
     {
         attackName = "중공",
         damage = 22,
-        startup = 0.09f, active = 0.09f, recovery = 0.20f,
+        startup = 0.09f,
+        active = 0.09f,
+        recovery = 0.20f,
         hitBoxOffset = new Vector2(0.85f, 0.05f),
         hitBoxSize = new Vector2(0.9f, 0.5f),
-        knockbackForce = 5f, knockbackUp = 0f,
-        hitStopDuration = 0.06f, stunDuration = 0.26f, shakeStrength = 0.06f,
+        knockbackForce = 5f,
+        knockbackUp = 0f,
+        hitStopDuration = 0.06f,
+        stunDuration = 0.26f,
+        shakeStrength = 0.06f,
         isHeavy = false
     };
 
@@ -49,11 +59,16 @@ public class PlayerCombat : MonoBehaviour
     {
         attackName = "강공",
         damage = 32,
-        startup = 0.18f, active = 0.11f, recovery = 0.38f,
+        startup = 0.18f,
+        active = 0.11f,
+        recovery = 0.38f,
         hitBoxOffset = new Vector2(1.1f, 0f),
         hitBoxSize = new Vector2(1.2f, 0.6f),
-        knockbackForce = 9f, knockbackUp = 2.5f,
-        hitStopDuration = 0.10f, stunDuration = 0.45f, shakeStrength = 0.18f,
+        knockbackForce = 9f,
+        knockbackUp = 2.5f,
+        hitStopDuration = 0.10f,
+        stunDuration = 0.45f,
+        shakeStrength = 0.18f,
         isHeavy = true
     };
 
@@ -64,11 +79,19 @@ public class PlayerCombat : MonoBehaviour
         grabName = "일반 잡기",
         damage = 35,
         reach = 0.3f,                  // 몸 끝에서 0.3칸 안
-        startup = 0.08f, holdDuration = 0.40f, recovery = 0.25f,
-        whiffRecovery = 0.30f, crouchDodgeRecovery = 0.55f,
-        holdGap = 0.05f, holdHeightOffset = 0f,
-        throwForce = 8f, throwUp = 4f, throwStun = 0.6f,
-        catchHitStop = 0.06f, finishHitStop = 0.14f, shake = 0.15f
+        startup = 0.08f,
+        holdDuration = 0.40f,
+        recovery = 0.25f,
+        whiffRecovery = 0.30f,
+        crouchDodgeRecovery = 0.55f,
+        holdGap = 0.05f,
+        holdHeightOffset = 0f,
+        throwForce = 8f,
+        throwUp = 4f,
+        throwStun = 0.6f,
+        catchHitStop = 0.06f,
+        finishHitStop = 0.14f,
+        shake = 0.15f
     };
 
     [Header("특수 잡기 (U→I→O) - 주인공 전용")]
@@ -77,11 +100,19 @@ public class PlayerCombat : MonoBehaviour
         grabName = "특수 잡기",
         damage = 50,
         reach = 0.15f,                 // 더 근접해야 함 (기획서 4.2)
-        startup = 0.10f, holdDuration = 0.65f, recovery = 0.30f,
-        whiffRecovery = 0.55f, crouchDodgeRecovery = 0.55f,
-        holdGap = 0.05f, holdHeightOffset = 0f,
-        throwForce = 13f, throwUp = 7f, throwStun = 0.9f,
-        catchHitStop = 0.08f, finishHitStop = 0.20f, shake = 0.3f
+        startup = 0.10f,
+        holdDuration = 0.65f,
+        recovery = 0.30f,
+        whiffRecovery = 0.55f,
+        crouchDodgeRecovery = 0.55f,
+        holdGap = 0.05f,
+        holdHeightOffset = 0f,
+        throwForce = 13f,
+        throwUp = 7f,
+        throwStun = 0.9f,
+        catchHitStop = 0.08f,
+        finishHitStop = 0.20f,
+        shake = 0.3f
     };
 
     // 예전 변수(comboInputWindow, specialGrabWindow)와 이름을 일부러 다르게 함.
@@ -116,6 +147,10 @@ public class PlayerCombat : MonoBehaviour
     private float attackFreeAtTime;
     private float currentReach;   // 지금 기술이 닿는 몸 끝 간격
 
+    // 그림 교체용 (CharacterSprites)
+    private float attackStartTime;
+    private AttackData currentAttackData;
+
     private CombatantState state;
     private PlayerController controller;
     private GrabHandler grabHandler;
@@ -143,6 +178,22 @@ public class PlayerCombat : MonoBehaviour
             return false;
         }
     }
+
+    // 그림 교체(CharacterSprites)용: 지금 하는 기술, 시작 시각, 공격 수치
+    public AnimMove CurrentAnimMove
+    {
+        get
+        {
+            if (IsGrabbing) return AnimMove.Grab;
+            if (attackRoutine == null) return AnimMove.None;
+            if (currentAction == Action.Light) return AnimMove.Light;
+            if (currentAction == Action.Medium) return AnimMove.Medium;
+            if (currentAction == Action.Heavy) return AnimMove.Heavy;
+            return AnimMove.None;
+        }
+    }
+    public float AnimMoveStart { get { return attackStartTime; } }
+    public AttackData AnimAttack { get { return attackRoutine != null ? currentAttackData : null; } }
 
     // 지금 기술이 닿는 몸 끝 간격 (이보다 멀면 헛침)
     public float CurrentReach { get { return currentReach; } }
@@ -388,6 +439,8 @@ public class PlayerCombat : MonoBehaviour
     IEnumerator DoAttack(AttackData data)
     {
         Debug.Log(data.attackName + " 발동!");
+        attackStartTime = Time.time;
+        currentAttackData = data;
         attackRecoveryStartTime = Time.time + data.startup + data.active;
         currentReach = data.hitBoxOffset.x + data.hitBoxSize.x * 0.5f - HitBox.DesignHalfWidth;
         attackFreeAtTime = attackRecoveryStartTime + data.recovery;

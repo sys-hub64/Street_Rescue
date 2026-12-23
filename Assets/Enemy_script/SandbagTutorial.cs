@@ -204,17 +204,12 @@ public class SandbagTutorial : MonoBehaviour
         else
             text = "자유 연습   F1 서기   F2 막기   F3 앉기   F4 번갈아   (지금: " + StanceName(CurrentStance()) + ")";
 
-        GUIStyle s = new GUIStyle(GUI.skin.label);
-        s.fontSize = Mathf.RoundToInt((InTutorial ? 3.4f : 2.4f) * u);
-        s.alignment = TextAnchor.UpperCenter;
-        s.fontStyle = FontStyle.Bold;
-        if (MatchManager.Instance != null && MatchManager.Instance.font != null) s.font = MatchManager.Instance.font;
-
+        // 글자는 정식 UI 글자(HudText)로 그림 (OnGUI의 GUI.Label은 한글에 상자가 생김)
+        int size = Mathf.RoundToInt((InTutorial ? 3.4f : 2.4f) * u);
+        Color color = InTutorial ? new Color(1f, 0.95f, 0.6f) : Color.white;
+        Font font = (MatchManager.Instance != null) ? MatchManager.Instance.font : null;
         Rect r = new Rect(0, 11f * u, Screen.width, 14f * u);
-        s.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
-        GUI.Label(new Rect(r.x + 0.3f * u, r.y + 0.3f * u, r.width, r.height), text, s);
-        s.normal.textColor = InTutorial ? new Color(1f, 0.95f, 0.6f) : Color.white;
-        GUI.Label(r, text, s);
+        HudText.Draw("tutorial", r, text, size, TextAnchor.UpperCenter, color, font, true);
     }
 
     string StanceName(Stance s)

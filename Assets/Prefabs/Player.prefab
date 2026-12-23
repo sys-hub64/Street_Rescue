@@ -16,7 +16,8 @@ GameObject:
   - component: {fileID: 596175209655582049}
   - component: {fileID: 3624965477514718672}
   - component: {fileID: 7133195113016433442}
-  m_Layer: 0
+  - component: {fileID: 768163097718208802}
+  m_Layer: 8
   m_Name: Player
   m_TagString: Player
   m_Icon: {fileID: 0}
@@ -86,7 +87,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 10
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 0.55765545, g: 0.3861658, b: 0.6754716, a: 1}
   m_FlipX: 0
@@ -344,6 +345,49 @@ MonoBehaviour:
   crouchHeavyMultiplier: 1.2
   hitFlashDuration: 0.1
   guardSound: {fileID: 0}
+--- !u!114 &768163097718208802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1912042632860156822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a30213f00baafd46a662b7b46179eff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterSprites
+  idle:
+  - {fileID: -8584983344387767004, guid: 46aedf655001d004799f9cf7e4365233, type: 3}
+  - {fileID: -8584983344387767004, guid: 3182dad3981627046b3127ad8bd86727, type: 3}
+  idleFps: 4
+  walk:
+  - {fileID: -8584983344387767004, guid: 46aedf655001d004799f9cf7e4365233, type: 3}
+  walkFps: 10
+  jump: {fileID: 0}
+  lightAttack:
+  - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
+  - {fileID: 1777615589101735145, guid: fa17d118c99d61849acc93f8d0bf25f0, type: 3}
+  - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
+  mediumAttack:
+  - {fileID: 7767880572326556198, guid: 74f47eb17e742da43abe11ebb4c7a658, type: 3}
+  - {fileID: -6291178918040290329, guid: 3151e87a15d422849bd2bc44bbad9e13, type: 3}
+  - {fileID: 5290989548977204430, guid: 6893f13e957c0cc4c96d38ce2fbfd8c7, type: 3}
+  heavyAttack:
+  - {fileID: -7412779088188399455, guid: adcaffb28836ba043a7b12b639877eba, type: 3}
+  - {fileID: -4757030104992750347, guid: 87f460126cc7e0b42bf9df2db41f3c10, type: 3}
+  - {fileID: 85048025118220613, guid: 9c4fc4a95c6e49746870554bc0ed54d7, type: 3}
+  - {fileID: 3874363514663562459, guid: fa8e9425f10f73e4d966e7d248b89404, type: 3}
+  - {fileID: 1942114852607067748, guid: 5fd03926429314b42bbf9d8105f281d7, type: 3}
+  grab: []
+  guard: {fileID: 0}
+  crouch: {fileID: 0}
+  hit: {fileID: 0}
+  ko: {fileID: 0}
+  sizeMultiplier: 1.25
+  footOffset: -0.25
+  forwardOffset: 0
+  showing: 
 --- !u!1 &5428096496874588943
 GameObject:
   m_ObjectHideFlags: 0
@@ -355,7 +399,7 @@ GameObject:
   - component: {fileID: 8602974402608313333}
   - component: {fileID: 4169545478187595331}
   - component: {fileID: 9025538933289230294}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: HitBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -445,7 +489,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4552824978108353430}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: GroundCheck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
