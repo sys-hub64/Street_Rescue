@@ -63,7 +63,8 @@ public class MatchManager : MonoBehaviour
     static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         MatchManager existing = FindFirstObjectByType<MatchManager>();
-        if (existing != null && existing.gameObject.scene == scene) return;   // 새 장면에 이미 있음 (지워지는 중인 옛 장면 것은 무시)        if (FindFirstObjectByType<EnemyBase>() == null) return;      // 전투 씬이 아님 (메뉴 등)
+        if (existing != null && existing.gameObject.scene == scene) return;   // 새 장면에 이미 있음 (지워지는 중인 옛 장면 것은 무시)
+        if (FindFirstObjectByType<EnemyBase>() == null) return;      // 전투 씬이 아님 (메뉴 등)
         if (GameObject.FindGameObjectWithTag("Player") == null) return;
 
         GameObject go = new GameObject("MatchManager (auto)");

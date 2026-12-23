@@ -350,7 +350,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SandbagTutorial
   tutorial: 1
-  nextScene: 
+  nextScene: Main scene
   practiceStance: 0
   cycleInterval: 2.5
   refillDelay: 1.5
