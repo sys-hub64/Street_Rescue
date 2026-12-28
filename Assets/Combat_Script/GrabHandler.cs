@@ -44,6 +44,12 @@ public class GrabHandler : MonoBehaviour
         inStartup = false;
     }
 
+    // 주인공의 잡기면 점수 명중률에 셈. 손 뻗는 도중 다른 잡기로 바꾸면 결과가 안 나오니 세지 않음
+    void CountForScore(bool landed)
+    {
+        if (CompareTag("Player")) ScoreTracker.PlayerTried(landed);
+    }
+
     public void StartGrab(GrabData data, bool facingRight)
     {
         if (IsGrabbing) return;
@@ -136,6 +142,7 @@ public class GrabHandler : MonoBehaviour
         if (found == null)
         {
             Debug.Log(data.grabName + " 실패! 거리 부족 (약공 확정 위험)");
+            CountForScore(false);
             InRecovery = true;
             FreeAt = Time.time + data.whiffRecovery;
             yield return new WaitForSeconds(data.whiffRecovery);
@@ -151,6 +158,7 @@ public class GrabHandler : MonoBehaviour
         if (victim != null && victim.isCrouching)
         {
             Debug.Log(data.grabName + " 실패! 상대가 앉아서 피함 (강공 확정 위험)");
+            CountForScore(false);
             InRecovery = true;
             FreeAt = Time.time + data.crouchDodgeRecovery;
             yield return new WaitForSeconds(data.crouchDodgeRecovery);
@@ -162,6 +170,7 @@ public class GrabHandler : MonoBehaviour
         // 이미 다른 쪽에 잡혀있는 상대는 못 잡음
         if (victim != null && victim.isGrabbed)
         {
+            CountForScore(false);
             InRecovery = true;
             FreeAt = Time.time + data.whiffRecovery;
             yield return new WaitForSeconds(data.whiffRecovery);
@@ -172,6 +181,7 @@ public class GrabHandler : MonoBehaviour
 
         // ---------- 3. 붙잡기 성공 ----------
         Debug.Log(data.grabName + " 성공! 붙잡았다");
+        CountForScore(true);
 
         if (victim != null)
         {

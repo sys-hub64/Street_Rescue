@@ -452,6 +452,7 @@ public class PlayerCombat : MonoBehaviour
         if (hitBox != null) hitBox.Activate(data, transform, FacingRight);
 
         yield return new WaitForSeconds(data.active);
+        if (hitBox != null && !hitBox.HitConfirmed) ScoreTracker.PlayerTried(false);
         if (hitBox != null) hitBox.Deactivate();
 
         yield return new WaitForSeconds(data.recovery);

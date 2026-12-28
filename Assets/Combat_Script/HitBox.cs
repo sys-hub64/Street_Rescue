@@ -104,6 +104,7 @@ public class HitBox : MonoBehaviour
             // 맞고 나면 상태가 바뀔 수 있으니, 닿은 순간의 방어 여부를 먼저 기록
             CombatantState st = other.GetComponent<CombatantState>();
             LastHitGuarded = st != null && st.isGuarding;
+            if (ownerTransform != null && ownerTransform.CompareTag("Player")) ScoreTracker.PlayerTried(!LastHitGuarded);
             targetHealth.TakeHit(currentData, ownerTransform != null ? ownerTransform : transform);
         }
     }

@@ -51,6 +51,7 @@ public static class StageFlow
     public static void Continue()
     {
         Continues++;
+        ScoreTracker.MarkContinued();
         Load(BattleScene);
     }
 

@@ -54,6 +54,20 @@ public class MatchManager : MonoBehaviour
     private EnemyBase enemyAI;
     private Texture2D pixel;
 
+    // 점수 (타이틀에서 시작한 한 판일 때만, 튜토리얼 샌드백은 제외)
+    private int lastGain = 0;          // 이번 보스로 받은 점수
+    private int challenge = 0;         // 졌을 때 도전 점수
+    private bool phase1Scored = false; // 3보스 1페이즈 점수를 이 판에서 줬나
+    private string popupText = "";
+    private float popupTimeLeft = 0f;
+
+    bool Scoring
+    {
+        get { return StageFlow.Running && enemyAI != null && enemyAI.GetComponent<SandbagTutorial>() == null; }
+    }
+    int PlayerHP { get { return player != null ? player.currentHealth : 0; } }
+    int PlayerMaxHP { get { return player != null ? player.maxHealth : 0; } }
+
     // ---------------- 자동 생성 ----------------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void HookSceneLoaded()
@@ -132,18 +146,34 @@ public class MatchManager : MonoBehaviour
         float dt = Time.unscaledDeltaTime;
         phaseTimer += dt;
         if (announceTimeLeft > 0f) announceTimeLeft -= dt;
+        if (popupTimeLeft > 0f) popupTimeLeft -= dt;
+
+        // 3보스가 단검을 꺼낸 순간 = 3구간(1페이즈) 클리어
+        if (Scoring && phase == Phase.Fight && !phase1Scored && enemyAI.IsPhase2)
+        {
+            phase1Scored = true;
+            int gain = ScoreTracker.Clear(2, enemyAI.CurrentLevel, PlayerHP, PlayerMaxHP);
+            if (gain > 0) { popupText = "+" + gain.ToString("N0"); popupTimeLeft = 2f; }
+            ScoreTracker.BeginSegment(PlayerHP);   // 여기부터 2페이즈 구간
+        }
 
         // 한 판 진행 중(타이틀에서 시작)일 때: 이기면 다음 보스 / 마지막이면 타이틀로
         bool runWin = StageFlow.Running && phase == Phase.Result && playerWon;
         if (runWin)
         {
             bool go = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
-            if (StageFlow.IsFinalStage) { if (go) StageFlow.GoToTitle(); }
+            if (StageFlow.IsFinalStage) { if (go) { ScoreTracker.FinishRun(0); StageFlow.GoToTitle(); } }
             else if (go || phaseTimer >= autoNextDelay) StageFlow.NextStage();
         }
         else if (Input.GetKeyDown(restartKey)) Restart();
 
-        if (StageFlow.Running && Input.GetKeyDown(KeyCode.Escape)) StageFlow.GoToTitle();
+        if (StageFlow.Running && Input.GetKeyDown(KeyCode.Escape))
+        {
+            // 지고 나서 그만두면 도전 점수까지 넣어서 끝
+            bool lostHere = phase == Phase.Result && !playerWon && Scoring;
+            ScoreTracker.FinishRun(lostHere ? challenge : 0);
+            StageFlow.GoToTitle();
+        }
 
         // 숫자키로 적 난이도 바꾸고 바로 새 판 (부스: 1, 친구: 3)
         if (Input.GetKeyDown(KeyCode.Alpha1)) SetLevel(2f);   // 쉬움
@@ -156,6 +186,7 @@ public class MatchManager : MonoBehaviour
             phase = Phase.Fight;
             phaseTimer = 0f;
             CombatFeedback.Instance.PlaySound(fightSound);
+            if (Scoring) ScoreTracker.BeginSegment(PlayerHP);   // 구간 시작: 시간·체력·명중을 여기서부터 잼
         }
         else if (phase == Phase.KO && phaseTimer >= resultDelay)
         {
@@ -171,6 +202,50 @@ public class MatchManager : MonoBehaviour
         phaseTimer = 0f;
         playerWon = (who != player);
         CombatFeedback.Instance.PlaySound(koSound);
+
+        if (Scoring)
+        {
+            float level = enemyAI.CurrentLevel;
+            if (playerWon)
+            {
+                lastGain = 0;
+                if (StageFlow.Stage >= 2)
+                {
+                    // 3보스: 1페이즈를 아직 안 받았으면(한 방에 둘 다 넘김) 같이 받음
+                    int g2 = ScoreTracker.Clear(2, level, PlayerHP, PlayerMaxHP);
+                    if (g2 > 0) ScoreTracker.BeginSegment(PlayerHP);
+                    lastGain += g2;
+                    lastGain += ScoreTracker.Clear(3, level, PlayerHP, PlayerMaxHP);
+                }
+                else lastGain += ScoreTracker.Clear(StageFlow.Stage, level, PlayerHP, PlayerMaxHP);
+            }
+            else
+            {
+                int segment = ScoreTracker.SegmentOf(StageFlow.Stage, enemyAI.IsPhase2);
+                challenge = ScoreTracker.Challenge(segment, CutRatio(), level);
+            }
+        }
+    }
+
+    // 결과 화면의 보너스 한 줄 (마지막으로 깬 구간)
+    string BonusLine()
+    {
+        ScoreTracker.Breakdown b = ScoreTracker.Last;
+        if (b.continued) return "이어하기를 해서 이번 보너스는 0";
+        string acc = (b.tried > 0) ? " (" + b.landed + "/" + b.tried + ")" : "";
+        return "시간 +" + b.time.ToString("N0") + "   체력 +" + b.hp.ToString("N0") + "   명중 +" + b.accuracy.ToString("N0") + acc;
+    }
+
+    // 지금 구간에서 보스 체력을 얼마나 깎았나 (0~1)
+    // 3보스는 1페이즈 = 100%->50%, 2페이즈 = 50%->0% 를 각각 한 구간으로 봄
+    float CutRatio()
+    {
+        if (enemy == null || enemy.maxHealth <= 0) return 0f;
+        float hp = Mathf.Clamp01((float)enemy.currentHealth / enemy.maxHealth);
+        if (StageFlow.Stage < 2 || !enemyAI.usePhase2) return 1f - hp;
+        float split = enemyAI.phase2HealthRatio;
+        if (!enemyAI.IsPhase2) return (1f - hp) / Mathf.Max(0.01f, 1f - split);
+        return (split - hp) / Mathf.Max(0.01f, split);
     }
 
     void SetLevel(float level)
@@ -229,8 +304,15 @@ public class MatchManager : MonoBehaviour
             GUIStyle diff = MakeStyle(Mathf.RoundToInt(2.4f * u), TextAnchor.UpperCenter, new Color(1f, 1f, 1f, 0.85f));
             float lv = enemyAI.CurrentLevel;
             string top = "난이도 " + lv.ToString("0.0") + " " + BossProfile.LevelName(lv);
-            if (StageFlow.Running && enemyAI.GetComponent<SandbagTutorial>() == null) top += "     " + (StageFlow.Stage + 1) + " / " + StageFlow.StageCount + " 보스";
+            if (Scoring) top += "     " + (StageFlow.Stage + 1) + " / " + StageFlow.StageCount + " 보스     SCORE " + ScoreTracker.Total.ToString("N0");
             DrawShadowLabel("difficulty", new Rect(0, margin, Screen.width, 4f * u), top, diff, u);
+
+            // 3보스 1페이즈 점수가 들어왔을 때 잠깐
+            if (popupTimeLeft > 0f)
+            {
+                GUIStyle pop = MakeStyle(Mathf.RoundToInt(3.2f * u), TextAnchor.UpperCenter, new Color(1f, 0.9f, 0.3f));
+                DrawShadowLabel("score-pop", new Rect(0, margin + 4f * u, Screen.width, 5f * u), popupText, pop, u);
+            }
         }
 
         // 가운데 큰 글씨
@@ -259,13 +341,18 @@ public class MatchManager : MonoBehaviour
             if (StageFlow.Running)
             {
                 if (!playerWon)
-                    subText = restartKey + ": " + (StageFlow.Stage + 1) + "보스부터 이어하기 (난이도 -0.5)     Esc: 타이틀로";
+                    subText = "도전 점수 +" + challenge.ToString("N0") + "  (여기서 끝내면 총점 " + (ScoreTracker.Total + challenge).ToString("N0") + ")\n"
+                            + restartKey + ": " + (StageFlow.Stage + 1) + "보스부터 이어하기 (난이도 -0.5)     Esc: 끝내기";
                 else if (StageFlow.IsFinalStage)
-                    subText = "클리어 시간 " + StageFlow.FormatTime(StageFlow.RunTime) + "     이어하기 " + StageFlow.Continues + "번\nEnter: 타이틀로";
+                    subText = "최종 점수 " + ScoreTracker.Total.ToString("N0") + "   (+" + lastGain.ToString("N0") + ")\n"
+                            + BonusLine() + "\n"
+                            + "클리어 시간 " + StageFlow.FormatTime(StageFlow.RunTime) + "     이어하기 " + StageFlow.Continues + "번     Enter: 타이틀로";
                 else
-                    subText = "Enter: 다음 보스 (" + Mathf.Max(0, Mathf.CeilToInt(autoNextDelay - phaseTimer)) + ")";
+                    subText = "+" + lastGain.ToString("N0") + "   총점 " + ScoreTracker.Total.ToString("N0") + "\n"
+                            + BonusLine() + "\n"
+                            + "Enter: 다음 보스 (" + Mathf.Max(0, Mathf.CeilToInt(autoNextDelay - phaseTimer)) + ")";
             }
-            DrawShadowLabel("restart", new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 10f * u), subText, sub, u);
+            DrawShadowLabel("restart", new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 16f * u), subText, sub, u);
         }
 
         // 조작 안내

@@ -363,7 +363,11 @@ MonoBehaviour:
   idleFps: 4
   walk:
   - {fileID: -8584983344387767004, guid: 46aedf655001d004799f9cf7e4365233, type: 3}
-  walkFps: 10
+  - {fileID: -47433778199439978, guid: 3343958ed699e974e8b860c4953c0eec, type: 3}
+  - {fileID: 5624732592763952941, guid: cd40a16c543a4c746b0e6372504a4eb6, type: 3}
+  - {fileID: 7800641496442211447, guid: 1a0a08eddf5dffa448e615c8ab1702cf, type: 3}
+  - {fileID: -1929203362784227372, guid: 0496343b3c478b84c8234ead61f417be, type: 3}
+  walkFps: 12
   jump: {fileID: 0}
   lightAttack:
   - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
