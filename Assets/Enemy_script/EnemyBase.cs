@@ -37,6 +37,18 @@ public class EnemyBase : MonoBehaviour
     public static AIDifficulty? DifficultyOverride = null;
     public AIDifficulty CurrentDifficulty { get { return DifficultyOverride.HasValue ? DifficultyOverride.Value : difficulty; } }
 
+    // 난이도 0.0~9.9. 타이틀(←/→, 1/2/3)이나 전투 중 1/2/3으로 정하면 씬이 바뀌어도 유지됨
+    // 아무도 안 정했으면 위 difficulty 칸(쉬움 2.0 / 보통 5.0 / 어려움 8.0)을 씀
+    public static float? LevelOverride = null;
+    public float CurrentLevel
+    {
+        get
+        {
+            if (LevelOverride.HasValue) return LevelOverride.Value;
+            return BossProfile.LevelOf(CurrentDifficulty);
+        }
+    }
+
     [Header("이동속도 배율 (모든 보스 공통, 프리셋 값에 곱함)")]
     [Tooltip("걷기·다가가기·물러나기 속도에 곱함. 플레이어 이동속도를 바꾸면 같이 맞춰주세요. 대시·백스텝은 그대로")]
     public float moveSpeedMultiplier = 2f;
@@ -217,6 +229,14 @@ public class EnemyBase : MonoBehaviour
         Collider2D myBody = GrabHandler.GetBody(transform);
         if (myBody != null) myHalfWidth = myBody.bounds.extents.x;
 
+        // 한 판 진행 중(타이틀에서 시작)이면 보스 순서(StageFlow)대로 고름.
+        // 전투 씬에서 바로 ▶를 누르면 Inspector의 Preset 그대로 (테스트용)
+        if (StageFlow.Running)
+        {
+            preset = StageFlow.CurrentBoss;
+            usePhase2 = (preset == BossPreset.Dirty);   // 2페이즈는 3보스(더티)만
+        }
+
         // 샌드백: 성격표는 기본값, 이름만 바꿈 (공격·이동 생각은 Update에서 건너뜀)
         sandbag = GetComponent<SandbagTutorial>();
         if (sandbag != null)
@@ -237,7 +257,7 @@ public class EnemyBase : MonoBehaviour
     // 성격 적용: 기획서 3.2의 보정(데미지/사거리/속도)을 공격 사본에 반영
     void ApplyProfile(BossProfile prof)
     {
-        p = prof.WithDifficulty(CurrentDifficulty);   // 사본이라 프리셋 원본은 안 바뀜
+        p = prof.WithLevel(CurrentLevel);   // 사본이라 프리셋 원본은 안 바뀜
         p.moveSpeed *= moveSpeedMultiplier;
         curLight = Modify(lightAttack);
         curMedium = Modify(mediumAttack);

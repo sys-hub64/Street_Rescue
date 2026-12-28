@@ -221,11 +221,11 @@ MonoBehaviour:
     attackName: "\uAC15\uACF5"
     damage: 32
     isHeavy: 1
-    startup: 0.18
+    startup: 0.22
     active: 0.11
     recovery: 0.38
-    hitBoxOffset: {x: 1.1, y: 0}
-    hitBoxSize: {x: 1.2, y: 0.6}
+    hitBoxOffset: {x: 0.95, y: 0}
+    hitBoxSize: {x: 0.9, y: 0.6}
     knockbackForce: 9
     knockbackUp: 2.5
     hitStopDuration: 0.1

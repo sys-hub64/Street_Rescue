@@ -29,6 +29,8 @@ public class MatchManager : MonoBehaviour
     [Tooltip("K.O. 후 결과 화면이 뜨기까지")]
     public float resultDelay = 1.6f;
     public KeyCode restartKey = KeyCode.R;
+    [Tooltip("보스를 이긴 뒤 이 시간이 지나면 저절로 다음 보스로 (한 판 진행 중일 때)")]
+    public float autoNextDelay = 3f;
 
     [Header("임시 HUD")]
     public bool showHud = true;
@@ -131,12 +133,22 @@ public class MatchManager : MonoBehaviour
         phaseTimer += dt;
         if (announceTimeLeft > 0f) announceTimeLeft -= dt;
 
-        if (Input.GetKeyDown(restartKey)) Restart();
+        // 한 판 진행 중(타이틀에서 시작)일 때: 이기면 다음 보스 / 마지막이면 타이틀로
+        bool runWin = StageFlow.Running && phase == Phase.Result && playerWon;
+        if (runWin)
+        {
+            bool go = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
+            if (StageFlow.IsFinalStage) { if (go) StageFlow.GoToTitle(); }
+            else if (go || phaseTimer >= autoNextDelay) StageFlow.NextStage();
+        }
+        else if (Input.GetKeyDown(restartKey)) Restart();
+
+        if (StageFlow.Running && Input.GetKeyDown(KeyCode.Escape)) StageFlow.GoToTitle();
 
         // 숫자키로 적 난이도 바꾸고 바로 새 판 (부스: 1, 친구: 3)
-        if (Input.GetKeyDown(KeyCode.Alpha1)) SetDifficulty(AIDifficulty.Easy);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) SetDifficulty(AIDifficulty.Normal);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) SetDifficulty(AIDifficulty.Hard);
+        if (Input.GetKeyDown(KeyCode.Alpha1)) SetLevel(2f);   // 쉬움
+        if (Input.GetKeyDown(KeyCode.Alpha2)) SetLevel(5f);   // 보통
+        if (Input.GetKeyDown(KeyCode.Alpha3)) SetLevel(8f);   // 어려움
         if (Input.GetKeyDown(toggleControlsKey)) showControls = !showControls;
 
         if (phase == Phase.Ready && phaseTimer >= readyTime)
@@ -161,9 +173,9 @@ public class MatchManager : MonoBehaviour
         CombatFeedback.Instance.PlaySound(koSound);
     }
 
-    void SetDifficulty(AIDifficulty d)
+    void SetLevel(float level)
     {
-        EnemyBase.DifficultyOverride = d;
+        EnemyBase.LevelOverride = level;
         Restart();
     }
 
@@ -180,6 +192,19 @@ public class MatchManager : MonoBehaviour
     public void Restart()
     {
         Time.timeScale = 1f;
+        if (StageFlow.Running)
+        {
+            // 지고 나서 R = 이어하기 (같은 보스부터, 체력은 다시 꽉 참). 싸우는 중 R = 그냥 이 보스 다시
+            if (phase == Phase.Result && !playerWon)
+            {
+                // 이어하기: 난이도 0.5 내려서 다시 (최소 0.0)
+                float now = (enemyAI != null) ? enemyAI.CurrentLevel : 5f;
+                EnemyBase.LevelOverride = Mathf.Max(0f, now - 0.5f);
+                StageFlow.Continue();
+            }
+            else StageFlow.Load(SceneManager.GetActiveScene().name);
+            return;
+        }
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -202,8 +227,10 @@ public class MatchManager : MonoBehaviour
         if (enemyAI != null)
         {
             GUIStyle diff = MakeStyle(Mathf.RoundToInt(2.4f * u), TextAnchor.UpperCenter, new Color(1f, 1f, 1f, 0.85f));
-            DrawShadowLabel("difficulty", new Rect(0, margin, Screen.width, 4f * u),
-                            "난이도: " + DifficultyName(enemyAI.CurrentDifficulty), diff, u);
+            float lv = enemyAI.CurrentLevel;
+            string top = "난이도 " + lv.ToString("0.0") + " " + BossProfile.LevelName(lv);
+            if (StageFlow.Running && enemyAI.GetComponent<SandbagTutorial>() == null) top += "     " + (StageFlow.Stage + 1) + " / " + StageFlow.StageCount + " 보스";
+            DrawShadowLabel("difficulty", new Rect(0, margin, Screen.width, 4f * u), top, diff, u);
         }
 
         // 가운데 큰 글씨
@@ -211,7 +238,12 @@ public class MatchManager : MonoBehaviour
         if (phase == Phase.Ready) big = "READY";
         else if (phase == Phase.Fight && phaseTimer < fightTextTime) big = "FIGHT!";
         else if (phase == Phase.KO) big = "K.O.";
-        else if (phase == Phase.Result) big = playerWon ? "YOU WIN" : "YOU LOSE";
+        else if (phase == Phase.Result)
+        {
+            if (!playerWon) big = "YOU LOSE";
+            else if (!StageFlow.Running) big = "YOU WIN";
+            else big = StageFlow.IsFinalStage ? "CLEAR!" : (StageFlow.Stage + 1) + "보스 격파!";
+        }
         else if (announceTimeLeft > 0f) big = announceText;
 
         if (big != "")
@@ -223,8 +255,17 @@ public class MatchManager : MonoBehaviour
         if (phase == Phase.Result)
         {
             GUIStyle sub = MakeStyle(Mathf.RoundToInt(4f * u), TextAnchor.MiddleCenter, Color.white);
-            DrawShadowLabel("restart", new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 6f * u),
-                            restartKey + " 키: 다시 하기", sub, u);
+            string subText = restartKey + " 키: 다시 하기";
+            if (StageFlow.Running)
+            {
+                if (!playerWon)
+                    subText = restartKey + ": " + (StageFlow.Stage + 1) + "보스부터 이어하기 (난이도 -0.5)     Esc: 타이틀로";
+                else if (StageFlow.IsFinalStage)
+                    subText = "클리어 시간 " + StageFlow.FormatTime(StageFlow.RunTime) + "     이어하기 " + StageFlow.Continues + "번\nEnter: 타이틀로";
+                else
+                    subText = "Enter: 다음 보스 (" + Mathf.Max(0, Mathf.CeilToInt(autoNextDelay - phaseTimer)) + ")";
+            }
+            DrawShadowLabel("restart", new Rect(0, Screen.height * 0.30f + 16f * u, Screen.width, 10f * u), subText, sub, u);
         }
 
         // 조작 안내
@@ -234,7 +275,7 @@ public class MatchManager : MonoBehaviour
             string text =
                 "A/D 이동   W 점프   앞키 두 번 대시   뒤키 유지 방어   S 앉기\n" +
                 "U 약공   I 중공   O 강공   U+I 잡기   U→I→O 특수 잡기\n" +
-                restartKey + " 재시작   1/2/3 난이도(쉬움/보통/어려움)   " + toggleControlsKey + " 안내 숨기기";
+                restartKey + " 재시작   1/2/3 난이도(쉬움 2.0/보통 5.0/어려움 8.0)   " + toggleControlsKey + " 안내 숨기기";
             DrawShadowLabel("controls", new Rect(margin, Screen.height - margin - 12f * u, Screen.width, 12f * u), text, small, u);
         }
     }

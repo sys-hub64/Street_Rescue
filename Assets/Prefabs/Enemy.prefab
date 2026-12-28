@@ -228,7 +228,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   target: {fileID: 0}
-  preset: 2
+  preset: 3
   profile:
     bossName: "\uBCF4\uC2A4"
     preferredDistance: 1
@@ -362,8 +362,8 @@ MonoBehaviour:
     startup: 0.22
     active: 0.1
     recovery: 0.42
-    hitBoxOffset: {x: 1.1, y: 0}
-    hitBoxSize: {x: 1.2, y: 0.6}
+    hitBoxOffset: {x: 0.95, y: 0}
+    hitBoxSize: {x: 0.9, y: 0.6}
     knockbackForce: 8
     knockbackUp: 2
     hitStopDuration: 0.09

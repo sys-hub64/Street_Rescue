@@ -102,37 +102,70 @@ public class BossProfile
         return (BossProfile)MemberwiseClone();
     }
 
-    // 난이도 보정을 적용한 사본 (원본은 그대로)
-    public BossProfile WithDifficulty(AIDifficulty d)
+    // 난이도 0.0~9.9 (대난투 클래식 방식). 예전 쉬움/보통/어려움 = 2.0 / 5.0 / 8.0
+    //  0.0 = 게임을 처음 해 보는 사람도 웃으며 이김 / 9.9 = 프로 약간 미만
+    //  기준점(0, 2, 5, 8, 9.9)마다 값을 정하고, 그 사이는 고르게 섞음 (중간에 갑자기 어려워지지 않게)
+    //  사람 한계: 반응속도는 0.2초 밑으로 안 내려감, 공격 예고는 짧아져도 없애지 않음 (0.05초 하한)
+    public const float MaxLevel = 9.9f;
+    static readonly float[] Anchors = { 0f, 2f, 5f, 8f, MaxLevel };
+
+    static float AtLevel(float d, float v0, float v2, float v5, float v8, float v99)
     {
+        float[] v = { v0, v2, v5, v8, v99 };
+        d = Mathf.Clamp(d, 0f, MaxLevel);
+        for (int i = 0; i < 4; i++)
+            if (d <= Anchors[i + 1])
+                return Mathf.Lerp(v[i], v[i + 1], (d - Anchors[i]) / (Anchors[i + 1] - Anchors[i]));
+        return v99;
+    }
+
+    public BossProfile WithLevel(float d)
+    {
+        BossProfile b = this;
         BossProfile p = Clone();
+
+        p.reactionTime = b.reactionTime * AtLevel(d, 1.6f, 1.35f, 1f, 0.7f, 0.6f);
+        p.reactionTime = Mathf.Max(p.reactionTime, Mathf.Min(0.2f, b.reactionTime));   // 0.2초 하한 (원래 더 빠른 단검 더티는 그 값까지)
+
+        p.mistakeChance = AtLevel(d, Mathf.Min(0.95f, b.mistakeChance + 0.45f), Mathf.Min(0.9f, b.mistakeChance + 0.25f),
+                                     b.mistakeChance, b.mistakeChance * 0.3f, b.mistakeChance * 0.1f);
+        p.telegraphTime = Mathf.Max(0.05f, b.telegraphTime * AtLevel(d, 2.2f, 1.6f, 1f, 0.45f, 0.35f));
+        p.punishChance = AtLevel(d, b.punishChance * 0.15f, b.punishChance * 0.35f, b.punishChance,
+                                    Mathf.Min(1f, b.punishChance + 0.3f), 1f);
+        p.comboChance = AtLevel(d, b.comboChance * 0.1f, b.comboChance * 0.3f, b.comboChance,
+                                   Mathf.Min(1f, b.comboChance + 0.3f), Mathf.Min(1f, b.comboChance + 0.45f));
+        p.pressureGrabChance = AtLevel(d, b.pressureGrabChance * 0.2f, b.pressureGrabChance * 0.4f, b.pressureGrabChance,
+                                          Mathf.Min(0.7f, b.pressureGrabChance + 0.15f), Mathf.Min(0.8f, b.pressureGrabChance + 0.25f));
+        p.guardAfterHitChance = AtLevel(d, b.guardAfterHitChance * 0.4f, b.guardAfterHitChance * 0.6f, b.guardAfterHitChance,
+                                           Mathf.Min(0.95f, b.guardAfterHitChance + 0.2f), Mathf.Min(0.97f, b.guardAfterHitChance + 0.25f));
+        p.adaptStrength = AtLevel(d, b.adaptStrength * 0.5f, b.adaptStrength, b.adaptStrength,
+                                     Mathf.Min(1f, b.adaptStrength + 0.2f), Mathf.Min(1f, b.adaptStrength + 0.4f));
+        p.thinkInterval = b.thinkInterval * AtLevel(d, 1.6f, 1.35f, 1f, 0.75f, 0.65f);
+        p.restAfterBigMove = b.restAfterBigMove * AtLevel(d, 1.8f, 1.4f, 1f, 0.6f, 0.5f);
+        return p;
+    }
+
+    // 예전 방식 (쉬움/보통/어려움)도 그대로 쓸 수 있게: 2.0 / 5.0 / 8.0
+    public static float LevelOf(AIDifficulty d)
+    {
         switch (d)
         {
-            case AIDifficulty.Easy:      // 축제 부스 / 처음 하는 사람용
-                p.reactionTime *= 1.35f;
-                p.mistakeChance = Mathf.Min(0.9f, p.mistakeChance + 0.25f);
-                p.telegraphTime *= 1.6f;
-                p.punishChance *= 0.35f;
-                p.comboChance *= 0.3f;
-                p.pressureGrabChance *= 0.4f;
-                p.guardAfterHitChance *= 0.6f;
-                p.thinkInterval *= 1.35f;
-                p.restAfterBigMove *= 1.4f;
-                break;
-            case AIDifficulty.Hard:      // 격투 게임 해본 사람용
-                p.reactionTime *= 0.7f;
-                p.mistakeChance *= 0.3f;
-                p.telegraphTime *= 0.45f;
-                p.punishChance = Mathf.Min(1f, p.punishChance + 0.3f);
-                p.comboChance = Mathf.Min(1f, p.comboChance + 0.3f);
-                p.pressureGrabChance = Mathf.Min(0.7f, p.pressureGrabChance + 0.15f);
-                p.guardAfterHitChance = Mathf.Min(0.95f, p.guardAfterHitChance + 0.2f);
-                p.adaptStrength = Mathf.Min(1f, p.adaptStrength + 0.2f);
-                p.thinkInterval *= 0.75f;
-                p.restAfterBigMove *= 0.6f;
-                break;
+            case AIDifficulty.Easy: return 2f;
+            case AIDifficulty.Hard: return 8f;
+            default: return 5f;
         }
-        return p;
+    }
+
+    public BossProfile WithDifficulty(AIDifficulty d) { return WithLevel(LevelOf(d)); }
+
+    // 화면에 보여 줄 난이도 이름
+    public static string LevelName(float d)
+    {
+        if (d < 1.5f) return "처음이에요";
+        if (d < 3.5f) return "쉬움";
+        if (d < 6.5f) return "보통";
+        if (d < 9f) return "어려움";
+        return "프로 직전";
     }
 
     // 기획서 3.2의 보정 숫자는 단위가 없어서 "1 = 3%"로 해석함 (사거리, 공격속도)
