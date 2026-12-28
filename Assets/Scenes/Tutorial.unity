@@ -280,6 +280,10 @@ PrefabInstance:
       propertyPath: m_SortingOrder
       value: 10
       objectReference: {fileID: 0}
+    - target: {fileID: 5373753937380091559, guid: cf77f427bd7014044821d82859b304b6, type: 3}
+      propertyPath: preset
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 6236403841974742745, guid: cf77f427bd7014044821d82859b304b6, type: 3}
       propertyPath: m_Name
       value: Enemy
