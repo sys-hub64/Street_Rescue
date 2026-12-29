@@ -210,6 +210,7 @@ public class TitleScreen : MonoBehaviour
 
     void Label(string id, Rect r, string text, float size, Color color, float u)
     {
+
         HudText.Draw("title-" + id, r, text, Mathf.RoundToInt(size * u), TextAnchor.MiddleCenter, color, font, true);
     }
 

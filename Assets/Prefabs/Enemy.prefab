@@ -162,7 +162,7 @@ MonoBehaviour:
   guardStunRatio: 0.35
   crouchHeavyMultiplier: 1.2
   hitFlashDuration: 0.1
-  guardSound: {fileID: 0}
+  guardSound: {fileID: 8300000, guid: f73f4521cc76480db01209c65151ead9, type: 3}
 --- !u!50 &5184806085276131489
 Rigidbody2D:
   serializedVersion: 5
@@ -338,7 +338,7 @@ MonoBehaviour:
     hitStopDuration: 0.03
     stunDuration: 0.16
     shakeStrength: 0
-    swingSound: {fileID: 0}
+    swingSound: {fileID: 8300000, guid: 99dccef6dcb84c31a5540ab6c95d1805, type: 3}
     hitSound: {fileID: 8300000, guid: 4f74337fc75968e42a16126cf90b2b15, type: 3}
   mediumAttack:
     attackName: "\uC801 \uC911\uACF5"
@@ -354,7 +354,7 @@ MonoBehaviour:
     hitStopDuration: 0.05
     stunDuration: 0.24
     shakeStrength: 0.05
-    swingSound: {fileID: 0}
+    swingSound: {fileID: 8300000, guid: 99dccef6dcb84c31a5540ab6c95d1805, type: 3}
     hitSound: {fileID: 8300000, guid: 026df59847568124886f25a2f567948b, type: 3}
   heavyAttack:
     attackName: "\uC801 \uAC15\uACF5"
@@ -370,7 +370,7 @@ MonoBehaviour:
     hitStopDuration: 0.09
     stunDuration: 0.4
     shakeStrength: 0.15
-    swingSound: {fileID: 0}
+    swingSound: {fileID: 8300000, guid: e2f5a6038f294b2abd2c99bf448e85f4, type: 3}
     hitSound: {fileID: 8300000, guid: edff087013ab92e4bb605ed4e96863d6, type: 3}
   grab:
     grabName: "\uC801 \uC77C\uBC18 \uC7A1\uAE30"
@@ -389,8 +389,8 @@ MonoBehaviour:
     catchHitStop: 0.06
     finishHitStop: 0.14
     shake: 0.15
-    catchSound: {fileID: 0}
-    finishSound: {fileID: 0}
+    catchSound: {fileID: 8300000, guid: d1142fdd1f55478ca6e8c3127194afe0, type: 3}
+    finishSound: {fileID: 8300000, guid: 7bf5e4d6e9494524bfec42ca4db087e3, type: 3}
   thinking: 
   habitGuard: 0
   habitAttack: 0

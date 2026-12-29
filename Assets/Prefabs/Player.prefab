@@ -199,7 +199,7 @@ MonoBehaviour:
     hitStopDuration: 0.03
     stunDuration: 0.14
     shakeStrength: 0
-    swingSound: {fileID: 0}
+    swingSound: {fileID: 8300000, guid: 99dccef6dcb84c31a5540ab6c95d1805, type: 3}
     hitSound: {fileID: 8300000, guid: 4f74337fc75968e42a16126cf90b2b15, type: 3}
   mediumAttack:
     attackName: "\uC911\uACF5"
@@ -215,7 +215,7 @@ MonoBehaviour:
     hitStopDuration: 0.06
     stunDuration: 0.26
     shakeStrength: 0.06
-    swingSound: {fileID: 0}
+    swingSound: {fileID: 8300000, guid: 99dccef6dcb84c31a5540ab6c95d1805, type: 3}
     hitSound: {fileID: 8300000, guid: 026df59847568124886f25a2f567948b, type: 3}
   heavyAttack:
     attackName: "\uAC15\uACF5"
@@ -231,7 +231,7 @@ MonoBehaviour:
     hitStopDuration: 0.1
     stunDuration: 0.45
     shakeStrength: 0.18
-    swingSound: {fileID: 0}
+    swingSound: {fileID: 8300000, guid: e2f5a6038f294b2abd2c99bf448e85f4, type: 3}
     hitSound: {fileID: 8300000, guid: edff087013ab92e4bb605ed4e96863d6, type: 3}
   normalGrab:
     grabName: "\uC77C\uBC18 \uC7A1\uAE30"
@@ -250,8 +250,8 @@ MonoBehaviour:
     catchHitStop: 0.06
     finishHitStop: 0.14
     shake: 0.15
-    catchSound: {fileID: 0}
-    finishSound: {fileID: 0}
+    catchSound: {fileID: 8300000, guid: d1142fdd1f55478ca6e8c3127194afe0, type: 3}
+    finishSound: {fileID: 8300000, guid: 7bf5e4d6e9494524bfec42ca4db087e3, type: 3}
   specialGrab:
     grabName: "\uD2B9\uC218 \uC7A1\uAE30"
     damage: 45
@@ -269,8 +269,8 @@ MonoBehaviour:
     catchHitStop: 0.08
     finishHitStop: 0.2
     shake: 0.3
-    catchSound: {fileID: 0}
-    finishSound: {fileID: 0}
+    catchSound: {fileID: 8300000, guid: d1142fdd1f55478ca6e8c3127194afe0, type: 3}
+    finishSound: {fileID: 8300000, guid: 7bf5e4d6e9494524bfec42ca4db087e3, type: 3}
   grabSimultaneousWindow: 0.1
   specialSequenceWindow: 0.45
   inputBufferTime: 0.12
@@ -344,7 +344,7 @@ MonoBehaviour:
   guardStunRatio: 0.35
   crouchHeavyMultiplier: 1.2
   hitFlashDuration: 0.1
-  guardSound: {fileID: 0}
+  guardSound: {fileID: 8300000, guid: f73f4521cc76480db01209c65151ead9, type: 3}
 --- !u!114 &768163097718208802
 MonoBehaviour:
   m_ObjectHideFlags: 0

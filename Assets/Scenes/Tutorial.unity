@@ -137,7 +137,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8525845965084994263, guid: 0f0272f77b1084e4393180c0e48587a2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.49254972
+      value: 0.19954997
       objectReference: {fileID: 0}
     - target: {fileID: 8525845965084994263, guid: 0f0272f77b1084e4393180c0e48587a2, type: 3}
       propertyPath: m_LocalPosition.z
@@ -294,7 +294,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7879933959219571074, guid: cf77f427bd7014044821d82859b304b6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.1
+      value: 0.8070003
       objectReference: {fileID: 0}
     - target: {fileID: 7879933959219571074, guid: cf77f427bd7014044821d82859b304b6, type: 3}
       propertyPath: m_LocalPosition.z
@@ -362,6 +362,7 @@ MonoBehaviour:
   specialGrabMinDamage: 45
   crouchHeavyMinDamage: 35
   comboWindow: 1.2
+  stuckTime: 15
 --- !u!1 &1467392635
 GameObject:
   m_ObjectHideFlags: 0
@@ -493,7 +494,7 @@ Transform:
   m_GameObject: {fileID: 1467392635}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.3241, y: -3.977, z: 0}
+  m_LocalPosition: {x: 11.3241, y: -4.87, z: 0}
   m_LocalScale: {x: 98.75167, y: 6.9541616, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

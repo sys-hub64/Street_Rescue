@@ -99,6 +99,10 @@ public class MatchManager : MonoBehaviour
     // ---------------- 흐름 ----------------
     void Awake()
     {
+        // 종소리: 칸이 비어 있으면 Resources/Match 폴더에서 꺼내 씀 (이 오브젝트는 자동 생성이라 Inspector에 넣을 수 없음)
+        if (fightSound == null) fightSound = Resources.Load<AudioClip>("Match/bell_start");
+        if (koSound == null) koSound = Resources.Load<AudioClip>("Match/bell_ko");
+
         Instance = this;
         // 자동 생성되면 Inspector의 Font 칸을 채울 수 없으니, 한글 폰트를 자동으로 불러옴
         if (font == null) font = Resources.Load<Font>("Fonts/GameFont");
@@ -165,7 +169,12 @@ public class MatchManager : MonoBehaviour
             if (StageFlow.IsFinalStage) { if (go) { ScoreTracker.FinishRun(0); StageFlow.GoToTitle(); } }
             else if (go || phaseTimer >= autoNextDelay) StageFlow.NextStage();
         }
-        else if (Input.GetKeyDown(restartKey)) Restart();
+        else if (Input.GetKeyDown(restartKey))
+        {
+            // 진짜 한 판 중에는 "졌을 때만" 다시 하기 (싸우다 질 것 같을 때 눌러 체력을 채우는 반칙 방지)
+            bool lost = phase == Phase.Result && !playerWon;
+            if (!StageFlow.Running || lost) Restart();
+        }
 
         if (StageFlow.Running && Input.GetKeyDown(KeyCode.Escape))
         {
@@ -176,9 +185,13 @@ public class MatchManager : MonoBehaviour
         }
 
         // 숫자키로 적 난이도 바꾸고 바로 새 판 (부스: 1, 친구: 3)
-        if (Input.GetKeyDown(KeyCode.Alpha1)) SetLevel(2f);   // 쉬움
-        if (Input.GetKeyDown(KeyCode.Alpha2)) SetLevel(5f);   // 보통
-        if (Input.GetKeyDown(KeyCode.Alpha3)) SetLevel(8f);   // 어려움
+        // 타이틀에서 시작한 진짜 한 판 중에는 막음 (난이도는 타이틀에서만 고름)
+        if (!StageFlow.Running)
+        {
+            if (Input.GetKeyDown(KeyCode.Alpha1)) SetLevel(2f);   // 쉬움
+            if (Input.GetKeyDown(KeyCode.Alpha2)) SetLevel(5f);   // 보통
+            if (Input.GetKeyDown(KeyCode.Alpha3)) SetLevel(8f);   // 어려움
+        }
         if (Input.GetKeyDown(toggleControlsKey)) showControls = !showControls;
 
         if (phase == Phase.Ready && phaseTimer >= readyTime)
@@ -304,14 +317,15 @@ public class MatchManager : MonoBehaviour
             GUIStyle diff = MakeStyle(Mathf.RoundToInt(2.4f * u), TextAnchor.UpperCenter, new Color(1f, 1f, 1f, 0.85f));
             float lv = enemyAI.CurrentLevel;
             string top = "난이도 " + lv.ToString("0.0") + " " + BossProfile.LevelName(lv);
-            if (Scoring) top += "     " + (StageFlow.Stage + 1) + " / " + StageFlow.StageCount + " 보스     SCORE " + ScoreTracker.Total.ToString("N0");
-            DrawShadowLabel("difficulty", new Rect(0, margin, Screen.width, 4f * u), top, diff, u);
+            if (Scoring) top += "\n" + (StageFlow.Stage + 1)   // 두 줄로 (한 줄이면 양옆이 체력바에 가려짐)
+                               + " / " + StageFlow.StageCount + " 보스   SCORE " + ScoreTracker.Total.ToString("N0");
+            DrawShadowLabel("difficulty", new Rect(0, margin - 0.5f * u, Screen.width, 8f * u), top, diff, u);
 
             // 3보스 1페이즈 점수가 들어왔을 때 잠깐
             if (popupTimeLeft > 0f)
             {
                 GUIStyle pop = MakeStyle(Mathf.RoundToInt(3.2f * u), TextAnchor.UpperCenter, new Color(1f, 0.9f, 0.3f));
-                DrawShadowLabel("score-pop", new Rect(0, margin + 4f * u, Screen.width, 5f * u), popupText, pop, u);
+                DrawShadowLabel("score-pop", new Rect(0, margin + 8f * u, Screen.width, 5f * u), popupText, pop, u);
             }
         }
 
@@ -362,7 +376,8 @@ public class MatchManager : MonoBehaviour
             string text =
                 "A/D 이동   W 점프   앞키 두 번 대시   뒤키 유지 방어   S 앉기\n" +
                 "U 약공   I 중공   O 강공   U+I 잡기   U→I→O 특수 잡기\n" +
-                restartKey + " 재시작   1/2/3 난이도(쉬움 2.0/보통 5.0/어려움 8.0)   " + toggleControlsKey + " 안내 숨기기";
+                (StageFlow.Running ? "Esc 그만두기   "
+                                   : restartKey + " 재시작   1/2/3 난이도(쉬움 2.0/보통 5.0/어려움 8.0)   ") + toggleControlsKey + " 안내 숨기기";
             DrawShadowLabel("controls", new Rect(margin, Screen.height - margin - 12f * u, Screen.width, 12f * u), text, small, u);
         }
     }

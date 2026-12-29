@@ -19,7 +19,9 @@ using UnityEngine.SceneManagement;
 //
 // [자유 연습 모드] (tutorial 끔, 또는 튜토리얼이 끝난 뒤) - 테스트용
 //  F1 서기 / F2 막기 / F3 앉기 / F4 번갈아 (2.5초마다)
-//  Tab = 튜토리얼 단계 건너뛰기
+//
+// [건너뛰기] (화면 아래쪽에 안내가 나옴)
+//  Tab = 이번 단계만 넘기기 / Backspace = 튜토리얼 전체 건너뛰고 바로 싸우기
 //
 // 체력은 절반 아래로 내려가거나 1.5초 동안 안 맞으면 다시 꽉 참 (절대 안 쓰러짐)
 // 기술 판별은 "한 번에 깎인 체력"으로 함
@@ -43,7 +45,7 @@ public class SandbagTutorial : MonoBehaviour
 
     [Header("기술 판별 기준 (한 번에 깎인 체력)")]
     public int grabMinDamage = 30;          // 일반 잡기 35
-    public int specialGrabMinDamage = 45;   // 특수 잡기 50
+    public int specialGrabMinDamage = 45;   // 특수 잡기 45
     public int crouchHeavyMinDamage = 35;   // 앉은 상대 강공 38
     public float comboWindow = 1.2f;        // 이 시간 안에 3번 맞으면 콤보
 
@@ -57,15 +59,29 @@ public class SandbagTutorial : MonoBehaviour
     private readonly Step[] steps =
     {
         new Step(Stance.Stand,  "A/D로 다가가서 U를 눌러 때려 보세요"),
-        new Step(Stance.Stand,  "U → I → O 를 빠르게!\n맞으면 약·중·강 3연타 콤보"),
-        new Step(Stance.Guard,  "샌드백이 막고 있어요 (파란색). 공격은 안 통해요\nU + I 를 동시에 눌러 잡기!"),
-        new Step(Stance.Guard,  "막는 상대에게 U → I → O = 특수 잡기\n(데미지 50, 주인공 전용)"),
-        new Step(Stance.Crouch, "샌드백이 앉았어요 (납작). 잡기는 안 통해요\nO (강공)로 때리면 더 아파요!"),
+        new Step(Stance.Stand,  "3연타 콤보!\n바짝 붙어서 U, I, O 를 하나씩  톡 - 톡 - 톡"),
+        new Step(Stance.Guard,  "막는 상대에게는 잡기!\n바짝 붙어서 U 와 I 를 한 번에 같이!"),
+        new Step(Stance.Guard,  "더 강한 특수 잡기!\n바짝 붙어서 U → I → O 를 피아노 치듯 드르륵!"),
+        new Step(Stance.Crouch, "앉은 상대에게는 잡기가 안 통해요\nO (강공)로 때리면 더 아파요!"),
     };
     private int stepIndex = 0;
     private bool finished = false;
     private float finishedTime;
     private float nextStepAt = -1f;   // 성공 후 잠깐 쉬었다 다음 단계로
+    private float stepStartTime;      // 이번 단계를 시작한 시각 (오래 막히면 건너뛰기 안내를 크게)
+
+    [Header("건너뛰기")]
+    [Tooltip("한 단계에서 이 시간(초)이 넘게 막히면 건너뛰기 안내가 커짐")]
+    public float stuckTime = 15f;
+
+    // ----- 코치: 왜 안 됐는지 바로 알려 줌 -----
+    private PlayerCombat player;
+    private GrabHandler playerGrab;
+    private string hint = "";
+    private float hintUntil = -1f;
+    private float uTime = -99f, iTime = -99f, oTime = -99f;
+    private float grabStartTime = -99f;       // 마지막으로 잡기가 나간 시각
+    private bool wasGrabbing, heldThisGrab;
 
     // ----- 부품 -----
     private CombatantState state;
@@ -76,10 +92,34 @@ public class SandbagTutorial : MonoBehaviour
 
     public bool InTutorial { get { return tutorial && !finished; } }
 
+    void Awake()
+    {
+        WearDummy();
+    }
+
+    // 개발 초기의 초록 임시 그림(DUMMY)을 입힘.
+    // Enemy 프리팹의 원래 Sprite가 아직 DUMMY라서 그걸 그대로 꺼내 씀
+    // 막기 그림만 따로 둠: 초록 몸에 파란 신호를 칠하면 진초록이 되어 막는 게 안 보여서
+    void WearDummy()
+    {
+        SpriteRenderer root = GetComponent<SpriteRenderer>();
+        CharacterSprites look = GetComponent<CharacterSprites>();
+        if (root == null || root.sprite == null || look == null) return;
+
+        look.idle = new Sprite[] { root.sprite };
+        look.walk = null;
+        look.jump = null;
+        look.hit = null;
+        look.ko = null;
+        look.crouch = null;      // 비워 두면 납작하게 눌러서 보여줌
+        look.guard = Resources.Load<Sprite>("Sandbag/guard");   // 없으면 기본 그림
+    }
+
     void Start()
     {
         state = GetComponent<CombatantState>();
         health = GetComponent<Health>();
+        stepStartTime = Time.time;
     }
 
     void Update()
@@ -87,6 +127,7 @@ public class SandbagTutorial : MonoBehaviour
         HandleKeys();
         ApplyStance(CurrentStance());
         TrackDamage();
+        Coach();
 
         // 성공 후 잠깐 기다렸다 다음 단계
         if (nextStepAt > 0f && Time.time >= nextStepAt)
@@ -123,7 +164,14 @@ public class SandbagTutorial : MonoBehaviour
 
     void HandleKeys()
     {
-        if (Input.GetKeyDown(KeyCode.Tab) && InTutorial) AdvanceStep();
+        if (InTutorial)
+        {
+            if (Input.GetKeyDown(KeyCode.Backspace)) { SkipAll(); return; }
+            if (Input.GetKeyDown(KeyCode.Tab)) AdvanceStep();
+        }
+
+        // 다음 씬이 정해진 튜토리얼에선 F키를 막음 (손님이 잘못 누르면 자유 연습에 갇혀 게임으로 못 넘어감)
+        if (tutorial && nextScene != "") return;
 
         if (Input.GetKeyDown(KeyCode.F1)) SetPractice(Stance.Stand);
         if (Input.GetKeyDown(KeyCode.F2)) SetPractice(Stance.Guard);
@@ -180,8 +228,91 @@ public class SandbagTutorial : MonoBehaviour
         }
     }
 
+    // =========================================================
+    // 몸 끝과 몸 끝 사이 간격 (잡기 사거리와 같은 기준)
+    float GapToPlayer()
+    {
+        if (player == null) return 99f;
+        Collider2D a = GrabHandler.GetBody(player.transform);
+        Collider2D b = GrabHandler.GetBody(transform);
+        if (a == null || b == null) return 99f;
+        return Mathf.Abs(a.bounds.center.x - b.bounds.center.x) - a.bounds.extents.x - b.bounds.extents.x;
+    }
+
+    bool NeedsGrab { get { return stepIndex == 2 || stepIndex == 3; } }
+    bool CloseEnough { get { return player != null && GapToPlayer() < player.specialGrab.reach - 0.03f; } }
+
+    void Hint(string t)
+    {
+        hint = t;
+        hintUntil = Time.time + 2.5f;
+    }
+
+    // 플레이어의 입력과 결과를 보고 한마디
+    void Coach()
+    {
+        if (player == null)
+        {
+            GameObject p = GameObject.FindWithTag("Player");
+            if (p != null) { player = p.GetComponent<PlayerCombat>(); playerGrab = p.GetComponent<GrabHandler>(); }
+            if (player == null || playerGrab == null) return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.U)) uTime = Time.time;
+        if (Input.GetKeyDown(KeyCode.I)) iTime = Time.time;
+        if (Input.GetKeyDown(KeyCode.O)) oTime = Time.time;
+
+        bool grabbing = playerGrab.IsGrabbing;
+        if (grabbing && !wasGrabbing) { grabStartTime = Time.time; heldThisGrab = false; }
+        if (playerGrab.IsHolding) heldThisGrab = true;
+        bool grabEnded = wasGrabbing && !grabbing;
+        wasGrabbing = grabbing;
+
+        if (!InTutorial || nextStepAt > 0f) { hint = ""; return; }
+
+        switch (stepIndex)
+        {
+            case 1:   // 콤보: U와 I를 너무 붙여 누르면 잡기가 나감
+                if (grabEnded) Hint("너무 빨라서 잡기가 나갔어요!  하나씩  톡 - 톡 - 톡");
+                break;
+
+            case 2:   // 일반 잡기
+                if (grabEnded && !heldThisGrab) Hint("잡기는 잘 나갔어요!  조금만 더 붙으세요");
+                else if (LateNoGrab(Mathf.Max(uTime, iTime)) && Mathf.Abs(uTime - iTime) < 0.8f) Hint("U 와 I 를 더 딱 맞춰서  같이!");
+                break;
+
+            case 3:   // 특수 잡기
+                if (grabEnded && !heldThisGrab) Hint("기술은 잘 나갔어요!  조금만 더 붙으세요");
+                else if (grabEnded && oTime < grabStartTime - 0.5f) Hint("그건 일반 잡기!  U → I 다음에 O 까지!");
+                else if (LateNoGrab(oTime) && oTime - uTime < 2f) Hint("U → I → O 를 더 빠르게  드르륵!");
+                break;
+
+            case 4:   // 앉은 상대
+                if (grabEnded) Hint("앉으면 잡기를 피해요!  O 하나만 누르세요");
+                break;
+        }
+    }
+
+    // 마지막 키를 누르고 0.25초가 막 지났는데, 그동안 잡기가 안 나갔나
+    bool LateNoGrab(float keyTime)
+    {
+        float since = Time.time - keyTime;
+        return since >= 0.25f && since - Time.deltaTime < 0.25f && !playerGrab.IsGrabbing && grabStartTime < keyTime - 0.5f;
+    }
+
+    // 튜토리얼 전체 건너뛰기
+    void SkipAll()
+    {
+        stepIndex = steps.Length - 1;
+        AdvanceStep();
+        finishedTime = Time.time - 1.2f;   // 끝나고 2초 기다리는 걸 0.8초로 줄임
+    }
+
     void AdvanceStep()
     {
+        nextStepAt = -1f;              // "좋아요!" 뒤에 Tab을 눌러도 두 단계가 넘어가지 않게
+        stepStartTime = Time.time;
+        hint = "";
         hitTimes.Clear();
         stepIndex++;
         if (stepIndex >= steps.Length)
@@ -210,6 +341,32 @@ public class SandbagTutorial : MonoBehaviour
         Font font = (MatchManager.Instance != null) ? MatchManager.Instance.font : null;
         Rect r = new Rect(0, 11f * u, Screen.width, 14f * u);
         HudText.Draw("tutorial", r, text, size, TextAnchor.UpperCenter, color, font, true);
+
+        // 코치의 한마디. 할 말이 없으면 잡기 단계에선 거리를 알려 줌
+        if (InTutorial && nextStepAt < 0f)
+        {
+            string line = "";
+            Color lineColor = new Color(1f, 0.6f, 0.35f);
+            if (hint != "" && Time.time < hintUntil) line = hint;
+            else if (NeedsGrab)
+            {
+                bool close = CloseEnough;
+                line = close ? "딱 좋은 거리!  지금 누르세요!" : "더 가까이!";
+                if (close) lineColor = new Color(0.5f, 1f, 0.55f);
+            }
+            if (line != "")
+                HudText.Draw("tutorial coach", new Rect(0, 28f * u, Screen.width, 6f * u), line, Mathf.RoundToInt(3.6f * u), TextAnchor.UpperCenter, lineColor, font, true);
+        }
+
+        // 건너뛰기 안내 (화면 맨 아래). 한 단계에서 오래 막히면 노랗고 크게
+        if (InTutorial)
+        {
+            bool stuck = Time.time - stepStartTime > stuckTime;
+            string skip = (stuck ? "어려우면 넘어가도 돼요!   " : "") + "[Tab] 이번 단계 넘기기     [Backspace] 바로 싸우러 가기";
+            int skipSize = Mathf.RoundToInt((stuck ? 3.2f : 2.4f) * u);
+            Color skipColor = stuck ? new Color(1f, 0.85f, 0.2f) : new Color(1f, 1f, 1f, 0.8f);
+            HudText.Draw("tutorial skip", new Rect(0, 92f * u, Screen.width, 5f * u), skip, skipSize, TextAnchor.UpperCenter, skipColor, font, true);
+        }
     }
 
     string StanceName(Stance s)
