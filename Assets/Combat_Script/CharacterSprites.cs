@@ -77,6 +77,11 @@ public class CharacterSprites : MonoBehaviour
     private float baseScaleY = 1f;
     private bool ready = false;
 
+    // ----- 보스 그림 묶음 (Resources/Bosses)을 쓸 때만 바뀌는 값 -----
+    // 묶음 그림은 900칸 캔버스 전체를 쓰고, 예전 그림은 캐릭터만 잘라 쓴 것(794칸)이라 크기를 맞춰 줌
+    private float setScale = 1f;       // 그림을 몇 배로 키울까
+    private float setFootGap = 0f;     // 그림 아래쪽 빈 공간 (캔버스 높이의 몇 %인지)
+
     void Awake()
     {
         rootSr = GetComponent<SpriteRenderer>();
@@ -112,6 +117,49 @@ public class CharacterSprites : MonoBehaviour
             rootSr.enabled = false;   // 네모는 숨기고, 색·방향 계산에만 씀
         }
         ready = true;
+    }
+
+    // =========================================================
+    // 보스 그림 묶음으로 갈아입기. 예: LoadSet("Infighter")
+    // Resources/Bosses/이름 폴더에서 그림을 전부 꺼내, 파일 이름을 보고 칸을 채움
+    public void LoadSet(string setName)
+    {
+        Sprite[] all = Resources.LoadAll<Sprite>("Bosses/" + setName);
+        if (all.Length == 0)
+        {
+            Debug.LogWarning(name + ": Resources/Bosses/" + setName + " 폴더에 그림이 없어서 원래 그림을 그대로 씀");
+            return;
+        }
+
+        idle = Frames(all, "idle_1", "idle_2");
+        walk = Frames(all, "walk_1", "walk_2", "walk_3", "walk_2");
+        lightAttack = Frames(all, "jab_1", "jab_2", "jab_1");
+        mediumAttack = Frames(all, "straight_1", "straight_2", "straight_3");
+        heavyAttack = Frames(all, "upper_1", "upper_2", "upper_3", "upper_4", "upper_5");
+        jump = Find(all, "jump");
+        guard = Find(all, "guard");
+        crouch = Find(all, "crouch_3");
+
+        setScale = 900f / 794f;
+        setFootGap = 80f / 900f;
+        Debug.Log(name + ": 보스 그림 '" + setName + "' " + all.Length + "장 불러옴");
+    }
+
+    // 이름 여러 개 -> 그림 여러 장
+    Sprite[] Frames(Sprite[] all, params string[] names)
+    {
+        Sprite[] result = new Sprite[names.Length];
+        for (int i = 0; i < names.Length; i++) result[i] = Find(all, names[i]);
+        return result;
+    }
+
+    // 이름이 같은 그림 하나 찾기
+    Sprite Find(Sprite[] all, string spriteName)
+    {
+        foreach (Sprite s in all)
+            if (s.name == spriteName) return s;
+        Debug.LogWarning(name + ": 그림 '" + spriteName + "'을 못 찾음");
+        return null;
     }
 
     void LateUpdate()
@@ -260,7 +308,7 @@ public class CharacterSprites : MonoBehaviour
         float refH = refSprite.bounds.size.y;
         if (refH <= 0f) return;
 
-        float scale = bodyHeight * sizeMultiplier / refH;   // 월드 기준 그림 배율
+        float scale = bodyHeight * sizeMultiplier * setScale / refH;   // 월드 기준 그림 배율
         Vector3 parent = transform.lossyScale;
         float sy = scale;
         if (squashFallback) sy *= parent.y / baseScaleY;    // 앉기 그림이 없으면 지금처럼 눌러서 보여줌
@@ -269,7 +317,7 @@ public class CharacterSprites : MonoBehaviour
 
         Bounds b = (body != null) ? body.bounds : new Bounds(transform.position, Vector3.one);
         float x = b.center.x + (faceRight ? forwardOffset : -forwardOffset);
-        float y = b.min.y + footOffset - refSprite.bounds.min.y * sy;   // 피벗이 어디든 그림 바닥을 발에 맞춤
+        float y = b.min.y + footOffset - (refSprite.bounds.min.y + refH * setFootGap) * sy;   // 피벗이 어디든 그림 바닥을 발에 맞춤
         sr.transform.position = new Vector3(x, y, transform.position.z);
     }
 }

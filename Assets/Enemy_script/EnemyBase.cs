@@ -59,33 +59,48 @@ public class EnemyBase : MonoBehaviour
     {
         attackName = "적 약공",
         damage = 10,
-        startup = 0.06f, active = 0.06f, recovery = 0.16f,
+        startup = 0.06f,
+        active = 0.06f,
+        recovery = 0.16f,
         hitBoxOffset = new Vector2(0.65f, 0.1f),
         hitBoxSize = new Vector2(0.7f, 0.4f),
-        knockbackForce = 2.5f, knockbackUp = 0f,
-        hitStopDuration = 0.03f, stunDuration = 0.16f, shakeStrength = 0f,
+        knockbackForce = 2.5f,
+        knockbackUp = 0f,
+        hitStopDuration = 0.03f,
+        stunDuration = 0.16f,
+        shakeStrength = 0f,
         isHeavy = false
     };
     public AttackData mediumAttack = new AttackData
     {
         attackName = "적 중공",
         damage = 20,
-        startup = 0.12f, active = 0.08f, recovery = 0.26f,
+        startup = 0.12f,
+        active = 0.08f,
+        recovery = 0.26f,
         hitBoxOffset = new Vector2(0.85f, 0.05f),
         hitBoxSize = new Vector2(0.9f, 0.5f),
-        knockbackForce = 4.5f, knockbackUp = 0f,
-        hitStopDuration = 0.05f, stunDuration = 0.24f, shakeStrength = 0.05f,
+        knockbackForce = 4.5f,
+        knockbackUp = 0f,
+        hitStopDuration = 0.05f,
+        stunDuration = 0.24f,
+        shakeStrength = 0.05f,
         isHeavy = false
     };
     public AttackData heavyAttack = new AttackData
     {
         attackName = "적 강공",
         damage = 30,
-        startup = 0.22f, active = 0.10f, recovery = 0.42f,
+        startup = 0.22f,
+        active = 0.10f,
+        recovery = 0.42f,
         hitBoxOffset = new Vector2(1.1f, 0f),
         hitBoxSize = new Vector2(1.2f, 0.6f),
-        knockbackForce = 8f, knockbackUp = 2f,
-        hitStopDuration = 0.09f, stunDuration = 0.4f, shakeStrength = 0.15f,
+        knockbackForce = 8f,
+        knockbackUp = 2f,
+        hitStopDuration = 0.09f,
+        stunDuration = 0.4f,
+        shakeStrength = 0.15f,
         isHeavy = true
     };
     [Tooltip("기획서 4.2: 일반 잡기는 주인공과 적이 공유")]
@@ -94,11 +109,19 @@ public class EnemyBase : MonoBehaviour
         grabName = "적 일반 잡기",
         damage = 35,
         reach = 0.3f,
-        startup = 0.08f, holdDuration = 0.40f, recovery = 0.25f,
-        whiffRecovery = 0.30f, crouchDodgeRecovery = 0.55f,
-        holdGap = 0.05f, holdHeightOffset = 0f,
-        throwForce = 8f, throwUp = 4f, throwStun = 0.6f,
-        catchHitStop = 0.06f, finishHitStop = 0.14f, shake = 0.15f
+        startup = 0.08f,
+        holdDuration = 0.40f,
+        recovery = 0.25f,
+        whiffRecovery = 0.30f,
+        crouchDodgeRecovery = 0.55f,
+        holdGap = 0.05f,
+        holdHeightOffset = 0f,
+        throwForce = 8f,
+        throwUp = 4f,
+        throwStun = 0.6f,
+        catchHitStop = 0.06f,
+        finishHitStop = 0.14f,
+        shake = 0.15f
     };
 
     [Header("확인용 (플레이 중 Inspector에서 보기)")]
@@ -107,6 +130,7 @@ public class EnemyBase : MonoBehaviour
     [SerializeField] private float habitAttack;   // 최근 공격 횟수
     [SerializeField] private float habitGrab;     // 최근 잡기 시도 횟수
     [SerializeField] private float habitCrouch;   // 최근 앉아 있던 시간(초)
+    [SerializeField] private float habitHeavy;    // 최근 강공 횟수 (강공만 연타하는지)
 
     // ----- 내 부품 -----
     private Rigidbody2D rb;
@@ -156,6 +180,7 @@ public class EnemyBase : MonoBehaviour
         public float freeAt;      // 상대가 다시 움직일 수 있는 시각
         public float recoveryAt;  // 상대 후딜이 시작되는 시각
         public float reach;       // 상대 기술이 닿는 간격
+        public float startedAt;   // 그 공격이 시작된 시각 (공격끼리 구별용)
     }
     private List<Snapshot> history = new List<Snapshot>();
     private Snapshot lastSeen;
@@ -165,6 +190,7 @@ public class EnemyBase : MonoBehaviour
     private float perceivedFreeAt, perceivedRecoveryAt, perceivedReach;
     private bool punishRolled;          // 기술 하나에 딜캐 주사위는 한 번만
     private bool prevAttacking, prevGrabbing;
+    private float prevAttackStart = -1f;   // 지난번에 본 공격의 시작 시각 (버튼 연타로 공격이 쉬지 않고 이어져도 하나씩 구별하려고)
     private bool wasStunned;   // 직전 프레임에 경직이었나 (맞고 나서 막기 판단용)
     private bool wasBlocking;  // 그 경직이 "막아서 생긴" 경직이었나 (막고 반격 판단용)
     private int blockStreak;           // 연속으로 막은 횟수 (연타에 갇혔는지 판단)
@@ -249,6 +275,10 @@ public class EnemyBase : MonoBehaviour
         if (preset != BossPreset.Custom) profile = BossProfile.FromPreset(preset);
         if (preset == BossPreset.Dirty) usePhase2 = true;
         if (usePhase2 && phase2Preset != BossPreset.Custom) phase2Profile = BossProfile.FromPreset(phase2Preset);
+
+        // 보스에 맞는 그림으로 갈아입기 (보스 이름 = 그림 폴더 이름)
+        CharacterSprites look = GetComponent<CharacterSprites>();
+        if (look != null && preset != BossPreset.Custom) look.LoadSet(preset.ToString());
 
         ApplyProfile(profile);
         thinkTimer = 0.4f;
@@ -434,6 +464,11 @@ public class EnemyBase : MonoBehaviour
         bool guarding = targetState != null && targetState.isGuarding;
         bool crouching = targetState != null && targetState.isCrouching;
 
+        // 새 공격인가: 시작 시각이 바뀌었으면 새 공격.
+        // (예전엔 "안 때리다가 때림"만 셌는데, 연타하면 공격이 끊기지 않아 두 번째부터 못 알아봤음)
+        float startedAt = attacking ? targetCombat.AnimMoveStart : prevAttackStart;
+        bool newAttack = attacking && (!prevAttacking || startedAt != prevAttackStart);
+
         // 버릇: 시간이 지나면 점점 잊음 (memoryTime 정도면 대부분 잊음)
         float dt = Time.deltaTime;
         float keep = Mathf.Exp(-dt / Mathf.Max(0.5f, p.memoryTime));
@@ -441,17 +476,28 @@ public class EnemyBase : MonoBehaviour
         habitCrouch = habitCrouch * keep + (crouching ? dt : 0f);
         habitAttack *= keep;
         habitGrab *= keep;
-        if (attacking && !prevAttacking) habitAttack += 1f;
+        if (newAttack) habitAttack += 1f;
         if (grabbing && !prevGrabbing) habitGrab += 1f;
+        // 강공 버릇: 강공을 시작할 때마다 +1, 다른 공격을 섞으면 절반으로 (연타가 아니라 콤보니까)
+        bool heavy = attacking && targetCombat.CurrentAnimMove == AnimMove.Heavy;
+        habitHeavy *= keep;
+        if (heavy && newAttack) habitHeavy += 1f;
+        else if (newAttack) habitHeavy *= 0.5f;
+        prevAttackStart = startedAt;
         prevAttacking = attacking;
         prevGrabbing = grabbing;
 
         // 기록해두고, reactionTime 전의 모습을 "지금 보이는 것"으로 씀
         Snapshot now = new Snapshot
         {
-            time = Time.time, attacking = attacking, recovering = recovering,
+            time = Time.time,
+            attacking = attacking,
+            recovering = recovering,
             busy = attacking || grabbing || recovering,
-            freeAt = freeAt, recoveryAt = recoveryAt, reach = reach
+            freeAt = freeAt,
+            recoveryAt = recoveryAt,
+            reach = reach,
+            startedAt = startedAt
         };
         history.Add(now);
 
@@ -462,7 +508,8 @@ public class EnemyBase : MonoBehaviour
         if (history[0].time <= seeTime)
         {
             Snapshot seen = history[0];
-            perceivedAttackStart = seen.attacking && !lastSeen.attacking;
+            perceivedAttackStart = seen.attacking && (!lastSeen.attacking || seen.startedAt != lastSeen.startedAt);
+            if (perceivedAttackStart) punishRolled = false;   // 새 공격마다 딜캐 기회도 새로
             perceivedRecovering = seen.recovering;
             perceivedAttacking = seen.attacking;
             perceivedFreeAt = seen.freeAt;
@@ -479,6 +526,42 @@ public class EnemyBase : MonoBehaviour
     float AttackHabit { get { return Mathf.Clamp01(habitAttack / (p.memoryTime * 0.8f)); } }
     float GrabHabit { get { return Mathf.Clamp01(habitGrab / (p.memoryTime * 0.25f)); } }
 
+    // ----- 강공 연타 대처 -----
+    // 강공만 되풀이하는 상대라고 얼마나 확신하나 (0~1). 두 번까지는 봐주고 세 번째부터 의심
+    float HeavyHabit { get { return Mathf.Clamp01((habitHeavy - 1.2f) / 1.3f); } }
+
+    // 그걸 알아채고 대처할 확률. 난이도 0.0 = 전혀 못 알아챔, 2.0 = 절반 조금 안 됨, 5.0부터 = 거의 항상
+    float ReadHeavy { get { return HeavyHabit * Mathf.Clamp01(CurrentLevel / 5f); } }
+
+    // 플레이어 강공이 닿는 간격 (Inspector 숫자를 바꾸면 저절로 따라감)
+    float TargetHeavyReach
+    {
+        get
+        {
+            if (targetCombat == null) return 0f;
+            AttackData h = targetCombat.heavyAttack;
+            return h.hitBoxOffset.x + h.hitBoxSize.x * 0.5f - HitBox.DesignHalfWidth;
+        }
+    }
+
+    // 강공이 안 닿는 곳에 서서 헛치기를 기다림. 헛치면 TryReact의 딜캐가 파고듦
+    IEnumerator ActBait(float time)
+    {
+        float t = 0f;
+        while (t < time)
+        {
+            float d = Dist();
+            float safe = TargetHeavyReach + 0.3f;
+            moveSpeedNow = p.moveSpeed;
+            if (d < safe - 0.1f) moveMode = Move.Away;
+            else if (d > safe + 0.25f) moveMode = Move.Toward;
+            else moveMode = Move.Stop;
+            t += Time.deltaTime;
+            yield return null;
+        }
+        EndAction();
+    }
+
     // 3. 반응
     bool TryReact()
     {
@@ -490,7 +573,7 @@ public class EnemyBase : MonoBehaviour
         if (perceivedRecovering && !punishRolled)
         {
             punishRolled = true;
-            if (Random.value < p.punishChance * (1f - p.mistakeChance))
+            if (Random.value < Mathf.Max(p.punishChance * (1f - p.mistakeChance), ReadHeavy * 0.9f))
             {
                 // 기획서 4.3: 잡기를 앉아서 피했으면 긴 후딜 -> 보통 강공이 들어감
                 bool dodgedGrab = state != null && state.isCrouching;
@@ -504,7 +587,7 @@ public class EnemyBase : MonoBehaviour
         if (perceivedAttacking && !punishRolled && d > perceivedReach + 0.1f)
         {
             punishRolled = true;
-            if (Random.value < p.punishChance * (1f - p.mistakeChance))
+            if (Random.value < Mathf.Max(p.punishChance * (1f - p.mistakeChance), ReadHeavy * 0.9f))
             {
                 if (TryPunish(perceivedFreeAt - Time.time, "헛친 거 딜캐", perceivedRecoveryAt))
                     return true;
@@ -532,6 +615,15 @@ public class EnemyBase : MonoBehaviour
 
         optActs.Clear();
         optWeights.Clear();
+
+        // 강공만 연타하는 상대: 뛰어들지 않음
+        //  닿는 거리 안이면 막고(막으면 딜캐 기회), 밖이면 안 닿는 곳에서 헛치기를 기다림
+        if (Random.value < ReadHeavy)
+        {
+            if (d <= TargetHeavyReach && Random.value < 0.6f) Begin(ActHold(true, p.guardHoldTime), "강공 읽고 막기", true);
+            else Begin(ActBait(1.2f), "강공 헛치기 기다리기", true);
+            return;
+        }
 
         if (d <= p.closeRange)
         {
@@ -617,6 +709,10 @@ public class EnemyBase : MonoBehaviour
         inPhase2 = true;
         StopAction();
         ApplyProfile(phase2Profile);
+
+        // 2페이즈 그림으로 갈아입기 (더티: 너클 -> 단검)
+        CharacterSprites look = GetComponent<CharacterSprites>();
+        if (look != null && phase2Preset != BossPreset.Custom) look.LoadSet(phase2Preset.ToString());
         MatchManager.Announce(p.bossName, 1.2f);
         CombatFeedback.Instance.Shake(0.2f, 0.3f);
         Debug.Log(gameObject.name + " 2페이즈 돌입: " + p.bossName);
@@ -903,6 +999,13 @@ public class EnemyBase : MonoBehaviour
         // 너무 일찍 도착하면 상대 판정에 맞으니, 후딜이 시작될 때 맞도록 출발을 늦춤
         float startup = bestIsGrab ? grab.startup : bestAttack.startup;
         float delay = Mathf.Max(0f, earliestHit - (now + bestDash + startup));
+        // 대시로 파고드는 경우: 맞히는 순간만이 아니라 "주먹이 닿는 곳에 들어서는 순간"도 상대 판정이 끝난 뒤여야 함
+        // (이게 없으면 휘두르는 주먹 안으로 뛰어들어 스스로 맞음)
+        if (bestDash > 0f && earliestHit > 0f)
+        {
+            float enter = Mathf.Max(0f, gap - perceivedReach) / Mathf.Max(1f, p.dashSpeed);   // 주먹이 닿는 곳까지 들어가는 데 걸리는 시간
+            delay = Mathf.Max(delay, earliestHit + 0.03f - (now + enter));
+        }
         if (bestDash + delay + startup + margin > window) return false;
 
         Begin(ActPunish(bestAttack, bestIsGrab, bestDash, delay), label, false);

@@ -194,7 +194,7 @@ MonoBehaviour:
     recovery: 0.1
     hitBoxOffset: {x: 0.65, y: 0.1}
     hitBoxSize: {x: 0.7, y: 0.4}
-    knockbackForce: 2.5
+    knockbackForce: 1.5
     knockbackUp: 0
     hitStopDuration: 0.03
     stunDuration: 0.14
@@ -210,7 +210,7 @@ MonoBehaviour:
     recovery: 0.2
     hitBoxOffset: {x: 0.85, y: 0.05}
     hitBoxSize: {x: 0.9, y: 0.5}
-    knockbackForce: 5
+    knockbackForce: 2
     knockbackUp: 0
     hitStopDuration: 0.06
     stunDuration: 0.26
@@ -219,14 +219,14 @@ MonoBehaviour:
     hitSound: {fileID: 8300000, guid: 026df59847568124886f25a2f567948b, type: 3}
   heavyAttack:
     attackName: "\uAC15\uACF5"
-    damage: 32
+    damage: 30
     isHeavy: 1
     startup: 0.22
     active: 0.11
-    recovery: 0.38
-    hitBoxOffset: {x: 0.95, y: 0}
-    hitBoxSize: {x: 0.9, y: 0.6}
-    knockbackForce: 9
+    recovery: 0.5
+    hitBoxOffset: {x: 0.85, y: 0}
+    hitBoxSize: {x: 0.8, y: 0.6}
+    knockbackForce: 6
     knockbackUp: 2.5
     hitStopDuration: 0.1
     stunDuration: 0.45
@@ -236,7 +236,7 @@ MonoBehaviour:
   normalGrab:
     grabName: "\uC77C\uBC18 \uC7A1\uAE30"
     damage: 35
-    reach: 0.3
+    reach: 0.45
     startup: 0.08
     holdDuration: 0.4
     recovery: 0.25
@@ -255,7 +255,7 @@ MonoBehaviour:
   specialGrab:
     grabName: "\uD2B9\uC218 \uC7A1\uAE30"
     damage: 45
-    reach: 0.15
+    reach: 0.4
     startup: 0.1
     holdDuration: 0.65
     recovery: 0.3
@@ -368,7 +368,7 @@ MonoBehaviour:
   - {fileID: 7800641496442211447, guid: 1a0a08eddf5dffa448e615c8ab1702cf, type: 3}
   - {fileID: -1929203362784227372, guid: 0496343b3c478b84c8234ead61f417be, type: 3}
   walkFps: 12
-  jump: {fileID: 0}
+  jump: {fileID: 21300000, guid: 40ffac5e132c431c96d0d38179578ce1, type: 3}
   lightAttack:
   - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
   - {fileID: 1777615589101735145, guid: fa17d118c99d61849acc93f8d0bf25f0, type: 3}
@@ -385,7 +385,7 @@ MonoBehaviour:
   - {fileID: 1942114852607067748, guid: 5fd03926429314b42bbf9d8105f281d7, type: 3}
   grab: []
   guard: {fileID: 8426817888908902439, guid: e4e192deeadf1a34084955e14feb04ca, type: 3}
-  crouch: {fileID: 0}
+  crouch: {fileID: 21300000, guid: 40f727ae969c497494582caf12f24d47, type: 3}
   hit: {fileID: 0}
   ko: {fileID: 0}
   sizeMultiplier: 1.25
