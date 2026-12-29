@@ -946,8 +946,27 @@ public class EnemyBase : MonoBehaviour
         while (grabHandler.IsGrabbing) yield return null;
     }
 
+    // 강공만 쓰는 상대라면, 내 기술이 끝나자마자 바로 막음 (때린 자리에 서 있다가 다음 강공을 맞지 않게)
+    // 막는 동안에도 반응할 수 있어서, 강공을 막으면 딜캐로 이어짐
+    IEnumerator GuardIfReadHeavy()
+    {
+        if (state == null || Dist() > TargetHeavyReach + 0.5f || Random.value >= ReadHeavy) yield break;
+        thinking = "때리고 막기";
+        moveMode = Move.Stop;
+        state.isGuarding = true;
+        actionInterruptible = true;
+        yield return new WaitForSeconds(p.guardHoldTime);
+        if (!state.InBlockStun) state.isGuarding = false;
+    }
+
     IEnumerator Rest()
     {
+        // 강공을 노리는 상대 앞에서는 숨을 고르지 않고 막음
+        if (Dist() <= TargetHeavyReach + 0.5f && Random.value < ReadHeavy)
+        {
+            yield return GuardIfReadHeavy();
+            yield break;
+        }
         if (p.restAfterBigMove <= 0f) yield break;
         thinking = "숨 고르기";
         moveMode = Move.Stop;
@@ -1037,6 +1056,7 @@ public class EnemyBase : MonoBehaviour
 
         if (useGrab) yield return GrabSteps(0f);
         else yield return AttackSteps(a, 0f);    // 딜캐는 예고 없이 + 맞으면 콤보로 이어짐
+        yield return GuardIfReadHeavy();
         EndAction();
     }
 

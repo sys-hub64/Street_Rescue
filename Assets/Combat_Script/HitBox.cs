@@ -50,6 +50,11 @@ public class HitBox : MonoBehaviour
 
         if (box == null) box = GetComponent<BoxCollider2D>();
 
+        // 히트박스 오브젝트는 항상 캐릭터 한가운데에서 시작해야 함.
+        // (프리팹에서 앞으로 0.7 밀려 있어서, 오른쪽을 볼 때 모든 공격이 약 1칸 더 멀리 닿았음.
+        //  보스는 숫자에 적힌 사거리만 믿기 때문에 "안 닿는 거리"라고 생각한 곳에서 계속 맞았음)
+        transform.localPosition = Vector3.zero;
+
         if (box != null && data != null)
         {
             // 부모(캐릭터)의 Scale이 1이 아니면 콜라이더 수치가 그만큼 줄거나 커짐.
