@@ -183,7 +183,7 @@ public class BossProfile
                 p.moveSpeed = 3.2f; p.dashSpeed = 11f;
                 p.thinkInterval = 0.25f;
                 p.reactionTime = 0.26f; p.mistakeChance = 0.25f; p.punishChance = 0.6f; p.reactGuardChance = 0.25f;
-                p.guardAfterHitChance = 0.55f;
+                p.guardAfterHitChance = 0.85f;
                 p.telegraphTime = 0.22f; p.restAfterBigMove = 0.45f;
                 p.comboChance = 0.55f; p.pressureGrabChance = 0.2f;
                 p.wLight = 3f; p.wMedium = 3f; p.wHeavy = 2f; p.wGrab = 0.6f;
