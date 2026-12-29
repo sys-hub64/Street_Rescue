@@ -39,6 +39,10 @@ public class TitleScreen : MonoBehaviour
         }
     }
 
+    const string Story = "이 남자는 한때 길거리에서\n잘나가던 파이터였지만,\n지금은 딸을 둔 아버지입니다.\n\n"
+                       + "그러던 어느 날,\n수수께끼의 괴한들이\n딸을 납치해 갑니다.\n\n"
+                       + "딸을 구할 방법은\n그 시절의 투쟁심에\n다시 불을 붙이는 것뿐.";
+
     private RankingScreen ranking;
 
     void Update()
@@ -151,6 +155,10 @@ public class TitleScreen : MonoBehaviour
         Label("diff-desc", new Rect(0, cy + 26f * u, Screen.width, 4f * u), TierLine(lv), 2.4f, Gray(0.85f), u);
         Label("diff-boss", new Rect(0, cy + 30f * u, Screen.width, 4f * u), bossInfo, 2.2f, Gray(0.68f), u);
 
+        // 이야기: 왼쪽 빈 곳에 작게 (왼쪽 정렬)
+        HudText.Draw("title-story", new Rect(Screen.width * 0.045f, cy - 9f * u, Screen.width * 0.2f, 18f * u), Story,
+                     Mathf.RoundToInt(2.1f * u), TextAnchor.MiddleLeft, Gray(0.62f), font, true);
+
         // ---------- 시작 안내 ----------
         // 깜빡이는 시작 안내 (꺼진 동안은 안 그림 -> HudText가 자동으로 숨김)
         bool blink = Mathf.Repeat(Time.unscaledTime, 1.2f) < 0.8f;
@@ -210,7 +218,6 @@ public class TitleScreen : MonoBehaviour
 
     void Label(string id, Rect r, string text, float size, Color color, float u)
     {
-
         HudText.Draw("title-" + id, r, text, Mathf.RoundToInt(size * u), TextAnchor.MiddleCenter, color, font, true);
     }
 

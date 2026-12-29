@@ -348,6 +348,13 @@ public class MatchManager : MonoBehaviour
             DrawShadowLabel("big", new Rect(0, Screen.height * 0.30f, Screen.width, 16f * u), big, bigStyle, u);
         }
 
+        // 엔딩: 3보스까지 다 이겼을 때만 (부스 모드는 2보스에서 끝나므로 딸을 못 구함)
+        if (phase == Phase.Result && playerWon && StageFlow.Running && StageFlow.IsFinalStage && !StageFlow.BoothMode)
+        {
+            GUIStyle end = MakeStyle(Mathf.RoundToInt(5f * u), TextAnchor.MiddleCenter, new Color(1f, 0.9f, 0.4f));
+            DrawShadowLabel("ending", new Rect(0, 14f * u, Screen.width, 15f * u), "축하합니다!\n당신은 딸을 구출했습니다!", end, u);
+        }
+
         if (phase == Phase.Result)
         {
             GUIStyle sub = MakeStyle(Mathf.RoundToInt(4f * u), TextAnchor.MiddleCenter, Color.white);
