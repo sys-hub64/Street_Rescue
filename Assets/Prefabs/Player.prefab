@@ -367,7 +367,7 @@ MonoBehaviour:
   - {fileID: 5624732592763952941, guid: cd40a16c543a4c746b0e6372504a4eb6, type: 3}
   - {fileID: 7800641496442211447, guid: 1a0a08eddf5dffa448e615c8ab1702cf, type: 3}
   - {fileID: -1929203362784227372, guid: 0496343b3c478b84c8234ead61f417be, type: 3}
-  walkFps: 4
+  walkFps: 12
   jump: {fileID: 0}
   lightAttack:
   - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
@@ -384,7 +384,7 @@ MonoBehaviour:
   - {fileID: 3874363514663562459, guid: fa8e9425f10f73e4d966e7d248b89404, type: 3}
   - {fileID: 1942114852607067748, guid: 5fd03926429314b42bbf9d8105f281d7, type: 3}
   grab: []
-  guard: {fileID: 0}
+  guard: {fileID: 8426817888908902439, guid: e4e192deeadf1a34084955e14feb04ca, type: 3}
   crouch: {fileID: 0}
   hit: {fileID: 0}
   ko: {fileID: 0}

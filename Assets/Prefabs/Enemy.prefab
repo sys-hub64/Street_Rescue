@@ -435,7 +435,7 @@ MonoBehaviour:
   - {fileID: 3874363514663562459, guid: fa8e9425f10f73e4d966e7d248b89404, type: 3}
   - {fileID: 1942114852607067748, guid: 5fd03926429314b42bbf9d8105f281d7, type: 3}
   grab: []
-  guard: {fileID: 0}
+  guard: {fileID: 8426817888908902439, guid: e4e192deeadf1a34084955e14feb04ca, type: 3}
   crouch: {fileID: 0}
   hit: {fileID: 0}
   ko: {fileID: 0}
