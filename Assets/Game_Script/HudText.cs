@@ -36,6 +36,7 @@ public class HudText : MonoBehaviour
             Canvas c = go.AddComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = 100;
+            c.pixelPerfect = true;   // 글자를 화면 픽셀 칸에 딱 맞춤 (반 픽셀에 걸치면 번져 보임)
             inst.defaultFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         }
         return inst;
@@ -55,8 +56,9 @@ public class HudText : MonoBehaviour
         }
 
         RectTransform rt = l.text.rectTransform;
-        rt.anchoredPosition = new Vector2(r.x, -r.y);   // OnGUI는 아래로 +, UI는 위로 +
-        rt.sizeDelta = new Vector2(r.width, r.height);
+        // 위치·크기를 정수 픽셀로 (Screen.height * 0.4 같은 값은 소수가 나와서 글자가 픽셀 사이에 걸쳐 흐려짐)
+        rt.anchoredPosition = new Vector2(Mathf.Round(r.x), -Mathf.Round(r.y));   // OnGUI는 아래로 +, UI는 위로 +
+        rt.sizeDelta = new Vector2(Mathf.Round(r.width), Mathf.Round(r.height));
 
         l.text.font = (font != null) ? font : h.defaultFont;
         l.text.fontSize = Mathf.Max(8, size);
@@ -64,9 +66,9 @@ public class HudText : MonoBehaviour
         l.text.color = color;
         l.text.text = s;
 
-        // 그림자: 글자 크기에 비례해서 살짝 오른쪽 아래로
+        // 그림자: 글자 크기에 비례해서 살짝 오른쪽 아래로. 정수 픽셀만큼만 (1.4픽셀처럼 소수면 그림자가 번짐)
         l.shadow.enabled = shadow;
-        float d = Mathf.Max(1f, size * 0.07f);
+        float d = Mathf.Max(1f, Mathf.Round(size * 0.06f));
         l.shadow.effectDistance = new Vector2(d, -d);
 
         l.lastFrame = Time.frameCount;

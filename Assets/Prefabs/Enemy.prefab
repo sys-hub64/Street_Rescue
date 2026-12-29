@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5184806085276131489}
   - component: {fileID: 2259334585081722358}
   - component: {fileID: 5373753937380091559}
+  - component: {fileID: 3813233839772860359}
   m_Layer: 7
   m_Name: Enemy
   m_TagString: Enemy
@@ -32,7 +33,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 4.11, y: 0.96, z: 0}
-  m_LocalScale: {x: 0.25, y: 0.25, z: 0.3}
+  m_LocalScale: {x: 0.375, y: 0.375, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4629583424155407270}
@@ -130,7 +131,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.20341635, y: 0.41716337}
+  m_Offset: {x: 0, y: -2.7}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -140,7 +141,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 8.276526, y: 14.224317}
+  m_Size: {x: 4, y: 8}
   m_EdgeRadius: 0
 --- !u!114 &180826188541705999
 MonoBehaviour:
@@ -395,6 +396,53 @@ MonoBehaviour:
   habitAttack: 0
   habitGrab: 0
   habitCrouch: 0
+--- !u!114 &3813233839772860359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6236403841974742745}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a30213f00baafd46a662b7b46179eff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterSprites
+  idle:
+  - {fileID: -8584983344387767004, guid: 46aedf655001d004799f9cf7e4365233, type: 3}
+  - {fileID: -8584983344387767004, guid: 3182dad3981627046b3127ad8bd86727, type: 3}
+  idleFps: 4
+  walk:
+  - {fileID: -8584983344387767004, guid: 46aedf655001d004799f9cf7e4365233, type: 3}
+  - {fileID: -47433778199439978, guid: 3343958ed699e974e8b860c4953c0eec, type: 3}
+  - {fileID: 5624732592763952941, guid: cd40a16c543a4c746b0e6372504a4eb6, type: 3}
+  - {fileID: 7800641496442211447, guid: 1a0a08eddf5dffa448e615c8ab1702cf, type: 3}
+  - {fileID: -1929203362784227372, guid: 0496343b3c478b84c8234ead61f417be, type: 3}
+  walkFps: 12
+  jump: {fileID: 0}
+  lightAttack:
+  - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
+  - {fileID: 1777615589101735145, guid: fa17d118c99d61849acc93f8d0bf25f0, type: 3}
+  - {fileID: -5718520253961701253, guid: 063b27052b40b5d4f876b4dce29fdfb0, type: 3}
+  mediumAttack:
+  - {fileID: 7767880572326556198, guid: 74f47eb17e742da43abe11ebb4c7a658, type: 3}
+  - {fileID: -6291178918040290329, guid: 3151e87a15d422849bd2bc44bbad9e13, type: 3}
+  - {fileID: 5290989548977204430, guid: 6893f13e957c0cc4c96d38ce2fbfd8c7, type: 3}
+  heavyAttack:
+  - {fileID: -7412779088188399455, guid: adcaffb28836ba043a7b12b639877eba, type: 3}
+  - {fileID: -4757030104992750347, guid: 87f460126cc7e0b42bf9df2db41f3c10, type: 3}
+  - {fileID: 85048025118220613, guid: 9c4fc4a95c6e49746870554bc0ed54d7, type: 3}
+  - {fileID: 3874363514663562459, guid: fa8e9425f10f73e4d966e7d248b89404, type: 3}
+  - {fileID: 1942114852607067748, guid: 5fd03926429314b42bbf9d8105f281d7, type: 3}
+  grab: []
+  guard: {fileID: 0}
+  crouch: {fileID: 0}
+  hit: {fileID: 0}
+  ko: {fileID: 0}
+  sizeMultiplier: 1.25
+  footOffset: -0.25
+  forwardOffset: 0
+  showing: 
 --- !u!1 &6543928594005547403
 GameObject:
   m_ObjectHideFlags: 0

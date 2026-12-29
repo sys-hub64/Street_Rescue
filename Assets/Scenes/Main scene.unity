@@ -180,7 +180,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 5.5
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -413,10 +413,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 768163097718208802, guid: 0f0272f77b1084e4393180c0e48587a2, type: 3}
-      propertyPath: walkFps
-      value: 4
-      objectReference: {fileID: 0}
     - target: {fileID: 1912042632860156822, guid: 0f0272f77b1084e4393180c0e48587a2, type: 3}
       propertyPath: m_Name
       value: Player

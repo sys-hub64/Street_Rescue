@@ -20,6 +20,7 @@ using UnityEngine;
 //   GrabHandler : 주인공 잡기 성공 / 실패
 //   MatchManager: 구간 시작 / 구간 클리어
 //   StageFlow   : 이어하기
+// [판이 끝나면] FinishRun -> Pending(랭킹 기록) -> 타이틀의 RankingScreen이 이름을 받아 RankingBoard에 저장
 public static class ScoreTracker
 {
     public const int BasePoints = 10000;
@@ -52,9 +53,15 @@ public static class ScoreTracker
     static int tried, landed;
     static bool continuedThisSegment;
 
+    // 랭킹판에 넘길 끝난 판 (타이틀이 받아 가면 비움)
+    public static RankEntry Pending { get; private set; }
+    public static float StartLevel { get; private set; }   // 이 판을 시작한 난이도
+
     public static void Reset()
     {
         Total = 0;
+        StartLevel = EnemyBase.LevelOverride.HasValue ? EnemyBase.LevelOverride.Value : 5f;
+        Pending = null;
         cleared = new bool[4];
         Last = new Breakdown();
         tried = landed = 0;
@@ -138,5 +145,31 @@ public static class ScoreTracker
     public static void FinishRun(int extra)
     {
         LastRunScore = Total + extra;
+
+        // 점수가 있으면 랭킹판에 넘길 기록을 만들어 둠 (튜토리얼에서 그만둔 0점은 안 올림)
+        if (LastRunScore > 0)
+        {
+            int finalSegment = StageFlow.BoothMode ? 1 : 3;
+            Pending = new RankEntry
+            {
+                id = System.DateTime.Now.Ticks.ToString(),
+                score = LastRunScore,
+                startLevel = StartLevel,
+                reached = StageFlow.Stage + 1,
+                clear = cleared[finalSegment],
+                time = StageFlow.RunTime,
+                continues = StageFlow.Continues,
+                booth = StageFlow.BoothMode
+            };
+        }
+        else Pending = null;
+    }
+
+    // 타이틀이 랭킹 기록을 받아 감 (한 번만)
+    public static RankEntry TakePending()
+    {
+        RankEntry e = Pending;
+        Pending = null;
+        return e;
     }
 }
