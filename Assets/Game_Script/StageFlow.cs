@@ -36,6 +36,8 @@ public static class StageFlow
 
     public static void StartRun()
     {
+        ScoreTracker.Reset();   // 앞사람 점수를 지우고, 시작 난이도를 적어 둠
+        Running = true;
         Running = true;
         Stage = 0;
         Continues = 0;
